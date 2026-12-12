@@ -1,0 +1,13 @@
+[
+  {
+    "id": "ee2d020f-ec99-4f26-80ff-5bd8ea1e654e",
+    "ownerId": "aff5d816-dbe7-479d-8bc5-b35cf96caf9a",
+    "title": "Study Hacks",
+    "author": "Anand Sharma",
+    "category": "motivational",
+    "description": "Study tips and motivation through  real life examples\nexamples",
+    "status": "available",
+    "borrowerId": null,
+    "createdAt": "2026-11-28T19:20:48.357Z"
+  }
+]

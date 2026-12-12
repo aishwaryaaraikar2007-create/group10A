@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenShelf | Digital Public Library</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-icon">▤</span> OpenShelf</a>
+    <nav id="nav" class="hidden">
+      <button class="nav-btn active" data-view="catalogue">Explore books</button>
+      <button class="nav-btn" data-view="mybooks">My books</button>
+      <button class="nav-btn" data-view="activity">My requests</button>
+    </nav>
+    <div class="account-area">
+      <span id="user-label"></span>
+      <button id="logout-btn" class="btn btn-outline hidden">Log out</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="auth-view" class="auth-layout">
+      <div class="hero-copy">
+        <p class="eyebrow">READ · SHARE · REPEAT</p>
+        <h1>A library that<br><span>belongs to everyone.</span></h1>
+        <p class="muted large">Discover books, borrow from other readers, and exchange the books you've enjoyed.</p>
+        <div class="hero-points">
+          <span>✓ Explore a shared catalogue</span>
+          <span>✓ Borrow books from members</span>
+          <span>✓ Give books a second home</span>
+        </div>
+      </div>
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button id="show-login" class="auth-tab active">Log in</button>
+          <button id="show-register" class="auth-tab">Create account</button>
+        </div>
+        <form id="login-form">
+          <h2>Welcome back</h2>
+          <p class="muted">Log in to continue to your library.</p>
+          <label>Email address<input name="email" type="email" required placeholder="you@example.com"></label>
+          <label>Password<input name="password" type="password" required placeholder="At least 6 characters"></label>
+          <button class="btn btn-primary full" type="submit">Log in</button>
+          <div style="margin-top:16px;padding:12px;border:1px solid #d9e3dc;border-radius:12px;background:#f4f8f4;color:#263b2e;font-size:14px;line-height:1.6;">
+            <strong>Try the demo account</strong><br>
+            Email: <code>openshelf.demo@gmail.com</code><br>
+            Password: <code>OpenShelf123</code>
+          </div>
+        </form>
+        <form id="register-form" class="hidden">
+          <h2>Create your account</h2>
+          <p class="muted">Join the OpenShelf reading community.</p>
+          <label>Your name<input name="name" required maxlength="60" placeholder="Your name"></label>
+          <label>Email address<input name="email" type="email" required placeholder="you@example.com"></label>
+          <label>Password<input name="password" type="password" minlength="6" required placeholder="At least 6 characters"></label>
+          <button class="btn btn-primary full" type="submit">Create account</button>
+        </form>
+        <p id="auth-message" class="message" role="status"></p>
+      </div>
+    </section>
+
+    <section id="app-view" class="hidden">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">YOUR COMMUNITY LIBRARY</p>
+          <h1 id="view-title">Explore books</h1>
+          <p class="muted" id="view-subtitle">Find your next read from books shared by members.</p>
+        </div>
+        <div class="stats">
+          <div class="stat"><strong id="total-books">0</strong><span>Books listed</span></div>
+          <div class="stat"><strong id="available-books">0</strong><span>Available</span></div>
+        </div>
+      </div>
+
+      <section id="catalogue-view" class="view-panel">
+        <div class="toolbar">
+          <input id="search-input" class="search" type="search" placeholder="Search by title, author or category...">
+          <select id="category-filter" aria-label="Filter by category">
+            <option value="">All categories</option>
+          </select>
+        </div>
+        <div id="book-grid" class="book-grid"></div>
+      </section>
+
+      <section id="mybooks-view" class="view-panel hidden">
+        <div class="content-card add-book-card">
+          <div><h2>Add a book</h2><p class="muted">Share a book with the OpenShelf community.</p></div>
+          <form id="add-book-form" class="book-form">
+            <label>Book title<input name="title" required maxlength="100" placeholder="e.g. Clean Code"></label>
+            <label>Author<input name="author" required maxlength="80" placeholder="Author name"></label>
+            <label>Category<input name="category" required maxlength="50" placeholder="e.g. Programming"></label>
+            <label class="wide">Short description<textarea name="description" maxlength="500" rows="2" placeholder="A few words about this book (optional)"></textarea></label>
+            <button class="btn btn-primary" type="submit">Add to library</button>
+          </form>
+          <p id="add-message" class="message" role="status"></p>
+        </div>
+        <h2 class="section-title">Books I've added</h2>
+        <div id="my-book-grid" class="book-grid"></div>
+        <h2 class="section-title">Books I'm borrowing</h2>
+        <div id="borrowed-grid" class="book-grid"></div>
+      </section>
+
+      <section id="activity-view" class="view-panel hidden">
+        <div class="two-columns">
+          <div><h2>Requests received</h2><p class="muted">Requests other members sent for your books.</p><div id="received-list" class="request-list"></div></div>
+          <div><h2>Requests sent</h2><p class="muted">Track the requests you have made.</p><div id="sent-list" class="request-list"></div></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer>OpenShelf · A student project for sharing knowledge through books.</footer>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
