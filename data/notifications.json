@@ -1,0 +1,79 @@
+[
+  {
+    "id": "demo-not-01",
+    "userId": "demo-user-school-admin",
+    "type": "warning",
+    "title": "Overdue School Copy",
+    "message": "Ananya Deshmukh's copy of \"Atomic Habits\" (GVHS-SLF-01-C2) is 4 days overdue.",
+    "linkView": "school-desk",
+    "read": false,
+    "isDemo": true,
+    "createdAt": "2026-12-11T19:32:42.339Z"
+  },
+  {
+    "id": "demo-not-02",
+    "userId": "demo-user-school-admin",
+    "type": "info",
+    "title": "Return Waiting Confirmation",
+    "message": "Diya Subramanian requested return confirmation for \"The Alchemist\" (GVHS-FIC-02-C2).",
+    "linkView": "school-desk",
+    "read": false,
+    "isDemo": true,
+    "createdAt": "2026-12-11T19:32:42.339Z"
+  },
+  {
+    "id": "demo-not-03",
+    "userId": "demo-user-school-admin",
+    "type": "info",
+    "title": "New Donation Submitted",
+    "message": "Vikram Joshi offered \"The Design of Everyday Things\" for Vidya Jyoti School Library.",
+    "linkView": "school-desk",
+    "read": false,
+    "isDemo": true,
+    "createdAt": "2026-12-10T19:32:42.339Z"
+  },
+  {
+    "id": "demo-not-04",
+    "userId": "demo-member-vikram",
+    "type": "info",
+    "title": "Incoming Borrow Request",
+    "message": "Sneha Reddy requested to borrow \"Zero to One\" (COM-BLR-008).",
+    "linkView": "borrowing",
+    "read": false,
+    "isDemo": true,
+    "createdAt": "2026-12-11T19:32:42.339Z"
+  },
+  {
+    "id": "demo-not-05",
+    "userId": "demo-member-sneha",
+    "type": "success",
+    "title": "Exchange Handover Pending",
+    "message": "Aarav Sharma confirmed handover for \"Show Your Work!\" ↔ \"Start With Why\". Confirm once received!",
+    "linkView": "exchanges",
+    "read": false,
+    "isDemo": true,
+    "createdAt": "2026-12-11T19:32:42.339Z"
+  },
+  {
+    "id": "demo-not-06",
+    "userId": "demo-member-fatima",
+    "type": "info",
+    "title": "New Exchange Proposal",
+    "message": "Vikram Joshi proposed swapping \"The Lean Startup\" for your copy of \"Becoming\".",
+    "linkView": "exchanges",
+    "read": false,
+    "isDemo": true,
+    "createdAt": "2026-12-10T19:32:42.339Z"
+  },
+  {
+    "id": "demo-not-07",
+    "userId": "demo-student-kabir",
+    "type": "success",
+    "title": "Book Ready for Pickup",
+    "message": "Your request for \"Cosmos\" (GVHS-SCI-03-C2) was approved. Collect at Vidya Jyoti Library Desk.",
+    "linkView": "borrowing",
+    "read": false,
+    "isDemo": true,
+    "createdAt": "2026-12-11T19:32:42.339Z"
+  }
+]
