@@ -4,7 +4,9 @@
   "description": "A lightweight local digital library and book exchange student project",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "build": "node --check server.js && node --check api/index.js",
+    "lint": "find server.js api server public/js -name '*.js' -exec node --check {} +"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

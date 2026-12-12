@@ -1,0 +1,22 @@
+[
+  {
+    "id": "demo-school-gvhs",
+    "name": "Green Valley Public High School",
+    "libraryName": "Vidya Jyoti School Library",
+    "address": "42 Knowledge Park Road, Jayanagar 4th Block, Bengaluru 560011 (Fictional Demo Campus)",
+    "city": "Bengaluru",
+    "locality": "Jayanagar",
+    "contactEmail": "library@greenvalley-demo.example",
+    "contactPhone": "+91-80-5550-0142",
+    "adminUserId": "demo-user-school-admin",
+    "borrowingRules": {
+      "maxLoanDays": 14,
+      "maxActiveLoansPerStudent": 3,
+      "allowCommunityBorrowing": true,
+      "lateNote": "Students return books to the Vidya Jyoti circulation desk within 14 days; renewals available before due date."
+    },
+    "isDemo": true,
+    "createdAt": "2026-10-13T19:32:42.338Z",
+    "updatedAt": "2026-12-10T19:32:42.338Z"
+  }
+]

@@ -3,116 +3,483 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OpenShelf | Digital Public Library</title>
+  <title>OpenShelf — Digital Public Library &amp; Book Exchange</title>
+  <meta name="description" content="OpenShelf is a unified digital public library and book exchange platform connecting community readers and participating school libraries for book donations, borrowing, returns, and member-to-member exchanges.">
+  <meta property="og:title" content="OpenShelf — Digital Public Library &amp; Book Exchange">
+  <meta property="og:description" content="Discover, borrow, donate, and exchange physical books across community shelves and participating school libraries.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#"><span class="brand-icon">▤</span> OpenShelf</a>
-    <nav id="nav" class="hidden">
-      <button class="nav-btn active" data-view="catalogue">Explore books</button>
-      <button class="nav-btn" data-view="mybooks">My books</button>
-      <button class="nav-btn" data-view="activity">My requests</button>
-    </nav>
-    <div class="account-area">
-      <span id="user-label"></span>
-      <button id="logout-btn" class="btn btn-outline hidden">Log out</button>
-    </div>
-  </header>
-
-  <main>
-    <section id="auth-view" class="auth-layout">
-      <div class="hero-copy">
-        <p class="eyebrow">READ · SHARE · REPEAT</p>
-        <h1>A library that<br><span>belongs to everyone.</span></h1>
-        <p class="muted large">Discover books, borrow from other readers, and exchange the books you've enjoyed.</p>
-        <div class="hero-points">
-          <span>✓ Explore a shared catalogue</span>
-          <span>✓ Borrow books from members</span>
-          <span>✓ Give books a second home</span>
-        </div>
+  <!-- AUTH / WELCOME SHELL -->
+  <div id="auth-shell" class="auth-shell hidden">
+    <header class="auth-header">
+      <a class="brand-lockup" href="#top" aria-label="OpenShelf Home">
+        <span class="brand-icon-box" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            <path d="M8 7h8"/>
+            <path d="M8 11h5"/>
+          </svg>
+        </span>
+        <span class="brand-wordmark kinetic-target" data-kinetic="OpenShelf">OpenShelf</span>
+      </a>
+      <div class="auth-header-actions">
+        <button type="button" class="btn btn-ghost" data-auth-switch="demo">Demo Library</button>
+        <button type="button" class="btn btn-ghost" data-auth-switch="login">Log in</button>
+        <button type="button" class="btn btn-primary" data-auth-switch="register">Join OpenShelf</button>
       </div>
-      <div class="auth-card">
-        <div class="auth-tabs">
-          <button id="show-login" class="auth-tab active">Log in</button>
-          <button id="show-register" class="auth-tab">Create account</button>
+    </header>
+
+    <main class="auth-main">
+      <section class="auth-hero">
+        <p class="hero-kicker">Community &amp; School Physical Book Platform</p>
+        <h1 class="hero-title kinetic-headline" data-kinetic-words="One shared library for readers and schools.">
+          One shared library for readers and schools.
+        </h1>
+        <p class="hero-lead">
+          Discover physical books across participating school libraries and neighborhood shelves—manage donations, borrowing, verified returns, and peer-to-peer book exchanges in one calm workspace.
+        </p>
+
+        <div class="hero-cta-row">
+          <button type="button" class="btn btn-primary" id="hero-instant-demo-btn">Launch Live Demo →</button>
+          <button type="button" class="btn btn-secondary" data-auth-switch="demo">Choose Demo Role</button>
         </div>
-        <form id="login-form">
-          <h2>Welcome back</h2>
-          <p class="muted">Log in to continue to your library.</p>
-          <label>Email address<input name="email" type="email" required placeholder="you@example.com"></label>
-          <label>Password<input name="password" type="password" required placeholder="At least 6 characters"></label>
-          <button class="btn btn-primary full" type="submit">Log in</button>
-          <div style="margin-top:16px;padding:12px;border:1px solid #d9e3dc;border-radius:12px;background:#f4f8f4;color:#263b2e;font-size:14px;line-height:1.6;">
-            <strong>Try the demo account</strong><br>
-            Email: <code>openshelf.demo@gmail.com</code><br>
-            Password: <code>OpenShelf123</code>
+
+        <figure class="hero-visual-frame">
+          <img
+            src="/assets/ui/hero_library_reading.jpg"
+            alt="Sunlit community and school reading room with wooden bookshelves and students reading physical books"
+            referrerpolicy="no-referrer"
+            loading="eager"
+            onerror="this.style.display='none'"
+          >
+          <figcaption class="hero-proof-strip">
+            <div class="hero-proof-item">
+              <strong class="num">50+</strong>
+              <span>School library copies</span>
+            </div>
+            <div class="hero-proof-item">
+              <strong class="num">5</strong>
+              <span>Neighborhood shelves</span>
+            </div>
+            <div class="hero-proof-item">
+              <strong>Privacy-first</strong>
+              <span>Handovers unlock after approval</span>
+            </div>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="auth-panel">
+        <div id="admin-setup-banner" class="setup-banner hidden">
+          <div>
+            <strong>First-run Platform Admin Setup</strong>
+            <p>Claim the Platform Administrator account to oversee reports, all schools, and demo resets.</p>
           </div>
-        </form>
-        <form id="register-form" class="hidden">
-          <h2>Create your account</h2>
-          <p class="muted">Join the OpenShelf reading community.</p>
-          <label>Your name<input name="name" required maxlength="60" placeholder="Your name"></label>
-          <label>Email address<input name="email" type="email" required placeholder="you@example.com"></label>
-          <label>Password<input name="password" type="password" minlength="6" required placeholder="At least 6 characters"></label>
-          <button class="btn btn-primary full" type="submit">Create account</button>
-        </form>
-        <p id="auth-message" class="message" role="status"></p>
-      </div>
-    </section>
-
-    <section id="app-view" class="hidden">
-      <div class="page-heading">
-        <div>
-          <p class="eyebrow">YOUR COMMUNITY LIBRARY</p>
-          <h1 id="view-title">Explore books</h1>
-          <p class="muted" id="view-subtitle">Find your next read from books shared by members.</p>
+          <button type="button" class="btn btn-secondary btn-sm" data-auth-switch="admin-setup">Set up Admin</button>
         </div>
-        <div class="stats">
-          <div class="stat"><strong id="total-books">0</strong><span>Books listed</span></div>
-          <div class="stat"><strong id="available-books">0</strong><span>Available</span></div>
-        </div>
-      </div>
 
-      <section id="catalogue-view" class="view-panel">
-        <div class="toolbar">
-          <input id="search-input" class="search" type="search" placeholder="Search by title, author or category...">
-          <select id="category-filter" aria-label="Filter by category">
-            <option value="">All categories</option>
-          </select>
-        </div>
-        <div id="book-grid" class="book-grid"></div>
-      </section>
+        <div class="auth-card">
+          <div class="auth-tabs" role="tablist">
+            <button type="button" id="tab-login" class="auth-tab active" data-auth-switch="login" role="tab">Log in</button>
+            <button type="button" id="tab-register" class="auth-tab" data-auth-switch="register" role="tab">Register</button>
+            <button type="button" id="tab-demo" class="auth-tab" data-auth-switch="demo" role="tab">Demo Access</button>
+            <button type="button" id="tab-admin-setup" class="auth-tab hidden" data-auth-switch="admin-setup" role="tab">Admin Setup</button>
+          </div>
 
-      <section id="mybooks-view" class="view-panel hidden">
-        <div class="content-card add-book-card">
-          <div><h2>Add a book</h2><p class="muted">Share a book with the OpenShelf community.</p></div>
-          <form id="add-book-form" class="book-form">
-            <label>Book title<input name="title" required maxlength="100" placeholder="e.g. Clean Code"></label>
-            <label>Author<input name="author" required maxlength="80" placeholder="Author name"></label>
-            <label>Category<input name="category" required maxlength="50" placeholder="e.g. Programming"></label>
-            <label class="wide">Short description<textarea name="description" maxlength="500" rows="2" placeholder="A few words about this book (optional)"></textarea></label>
-            <button class="btn btn-primary" type="submit">Add to library</button>
+          <!-- Login Form -->
+          <form id="login-form" class="auth-form" novalidate>
+            <div class="form-head">
+              <h2>Welcome back</h2>
+              <p>Sign in with your OpenShelf email and password.</p>
+            </div>
+            <div class="field">
+              <label for="login-email">Email address</label>
+              <input id="login-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+            </div>
+            <div class="field">
+              <label for="login-password">Password</label>
+              <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Sign in</button>
+            <p class="auth-hint-line">
+              Presenting the project? <button type="button" class="inline-link" data-auth-switch="demo">Enter with one-click Demo Accounts</button>
+            </p>
           </form>
-          <p id="add-message" class="message" role="status"></p>
-        </div>
-        <h2 class="section-title">Books I've added</h2>
-        <div id="my-book-grid" class="book-grid"></div>
-        <h2 class="section-title">Books I'm borrowing</h2>
-        <div id="borrowed-grid" class="book-grid"></div>
-      </section>
 
-      <section id="activity-view" class="view-panel hidden">
-        <div class="two-columns">
-          <div><h2>Requests received</h2><p class="muted">Requests other members sent for your books.</p><div id="received-list" class="request-list"></div></div>
-          <div><h2>Requests sent</h2><p class="muted">Track the requests you have made.</p><div id="sent-list" class="request-list"></div></div>
+          <!-- Register Form -->
+          <form id="register-form" class="auth-form hidden" novalidate>
+            <div class="form-head">
+              <h2>Create an OpenShelf account</h2>
+              <p>Register as an individual community member or enroll a participating school library.</p>
+            </div>
+            <div class="field">
+              <label for="reg-type">Account type</label>
+              <select id="reg-type" name="membershipType">
+                <option value="individual">Individual Community Member</option>
+                <option value="school">Participating School Library (School Admin)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="reg-name">Full name</label>
+              <input id="reg-name" name="name" type="text" maxlength="60" required placeholder="e.g. Priya Nair">
+            </div>
+            <div id="reg-school-fields" class="hidden">
+              <div class="field">
+                <label for="reg-org">School name</label>
+                <input id="reg-org" name="organizationName" type="text" maxlength="100" placeholder="e.g. Sunrise Public High School">
+              </div>
+              <div class="field">
+                <label for="reg-lib">School library name</label>
+                <input id="reg-lib" name="libraryName" type="text" maxlength="100" placeholder="e.g. Central Reading Room">
+              </div>
+              <div class="field">
+                <label for="reg-school-addr">Campus address</label>
+                <input id="reg-school-addr" name="schoolAddress" type="text" maxlength="160" placeholder="Campus street or block">
+              </div>
+            </div>
+            <div class="field-row-2">
+              <div class="field">
+                <label for="reg-city">City / Town</label>
+                <input id="reg-city" name="city" type="text" maxlength="60" required placeholder="e.g. Bengaluru">
+              </div>
+              <div class="field">
+                <label for="reg-locality">General locality / Area</label>
+                <input id="reg-locality" name="locality" type="text" maxlength="80" required placeholder="e.g. Indiranagar">
+              </div>
+            </div>
+            <div class="field" id="reg-handover-field">
+              <label for="reg-handover">Preferred public handover spot (optional)</label>
+              <input id="reg-handover" name="preferredHandoverLocation" type="text" maxlength="120" placeholder="e.g. Neighborhood park gate or local library entrance">
+              <span class="field-help">Exact residential addresses are never requested or publicly shown.</span>
+            </div>
+            <div class="field">
+              <label for="reg-email">Email address</label>
+              <input id="reg-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+            </div>
+            <div class="field">
+              <label for="reg-password">Password</label>
+              <input id="reg-password" name="password" type="password" minlength="6" autocomplete="new-password" required placeholder="At least 6 characters">
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Create account</button>
+          </form>
+
+          <!-- Demo Quick Access Panel -->
+          <div id="demo-access-panel" class="auth-form hidden">
+            <div class="form-head">
+              <h2>Demonstration Accounts</h2>
+              <p>Fictional sample accounts for testing the 50-copy school library, 5 community members, and student loans. Clearly marked and isolated from real accounts.</p>
+            </div>
+            <div id="demo-account-list" class="demo-account-list">
+              <p class="muted-text">Loading demonstration accounts...</p>
+            </div>
+          </div>
+
+          <!-- First-run Platform Admin Setup Form -->
+          <form id="admin-setup-form" class="auth-form hidden" novalidate>
+            <div class="form-head">
+              <h2>Initialize Platform Administrator</h2>
+              <p>Create the primary platform administrator account. Locks automatically once configured.</p>
+            </div>
+            <div class="field">
+              <label for="admin-name">Administrator name</label>
+              <input id="admin-name" name="name" type="text" maxlength="60" required placeholder="e.g. OpenShelf Head Admin">
+            </div>
+            <div class="field">
+              <label for="admin-org">Organization (optional)</label>
+              <input id="admin-org" name="organizationName" type="text" maxlength="100" placeholder="e.g. OpenShelf Community Network">
+            </div>
+            <div class="field">
+              <label for="admin-email">Administrator email</label>
+              <input id="admin-email" name="email" type="email" required placeholder="admin@openshelf.org">
+            </div>
+            <div class="field">
+              <label for="admin-password">Administrator password</label>
+              <input id="admin-password" name="password" type="password" minlength="8" required placeholder="At least 8 characters">
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Create Platform Admin</button>
+          </form>
+
+          <p id="auth-message" class="form-feedback" role="alert"></p>
         </div>
       </section>
-    </section>
-  </main>
+    </main>
 
-  <footer>OpenShelf · A student project for sharing knowledge through books.</footer>
-  <div id="toast" class="toast" role="status"></div>
-  <script src="app.js"></script>
+    <footer class="auth-footer">
+      OpenShelf · Digital Public Library &amp; Book Exchange System · Community &amp; School Edition
+    </footer>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL (Template-inspired White & Soft-Blue Layout) -->
+  <div id="app-shell" class="app-shell hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="sidebar-top">
+        <a class="brand-lockup" href="#home" data-nav="home">
+          <span class="brand-icon-box" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+              <path d="M8 7h8"/>
+              <path d="M8 11h5"/>
+            </svg>
+          </span>
+          <span class="brand-wordmark kinetic-target" data-kinetic="OpenShelf">OpenShelf</span>
+        </a>
+        <button type="button" id="sidebar-close" class="icon-btn mobile-only" aria-label="Close navigation">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <!-- Member / Discover Navigation -->
+        <nav class="nav-group" aria-label="Library navigation">
+          <button type="button" class="nav-item active" data-nav="home">
+            <span class="nav-icon-circle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            </span>
+            <span>Discover</span>
+          </button>
+
+          <button type="button" class="nav-item" data-nav="catalogue">
+            <span class="nav-icon-circle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            </span>
+            <span>Explore Books</span>
+          </button>
+
+          <button type="button" class="nav-item" data-nav="locations">
+            <span class="nav-icon-circle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            </span>
+            <span>Libraries &amp; Locations</span>
+          </button>
+
+          <button type="button" class="nav-item" data-nav="my-books">
+            <span class="nav-icon-circle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            </span>
+            <span>My Books</span>
+          </button>
+
+          <button type="button" class="nav-item" data-nav="borrowing">
+            <span class="nav-icon-circle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+            </span>
+            <span>Borrowing &amp; Returns</span>
+          </button>
+
+          <button type="button" class="nav-item" data-nav="donations">
+            <span class="nav-icon-circle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            </span>
+            <span>Donate a Book</span>
+          </button>
+
+          <button type="button" class="nav-item" data-nav="exchanges">
+            <span class="nav-icon-circle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+            </span>
+            <span>Book Exchange</span>
+          </button>
+
+          <button type="button" class="nav-item" data-nav="profile">
+            <span class="nav-icon-circle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+            <span>Profile &amp; Activity</span>
+          </button>
+        </nav>
+
+        <!-- School Library Administration Navigation (for School Admin & Platform Admin) -->
+        <nav id="school-nav-group" class="nav-group hidden" aria-label="School Library Management">
+          <div class="nav-section-label">School Library</div>
+          <button type="button" class="nav-item" data-nav="school-dashboard">
+            <span class="nav-icon-circle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </span>
+            <span>School Dashboard</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="school-desk">
+            <span class="nav-icon-circle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </span>
+            <span>School Desk &amp; Copies</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="school-students">
+            <span class="nav-icon-circle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <span>Students &amp; Rules</span>
+          </button>
+        </nav>
+
+        <!-- Platform Administrator Navigation -->
+        <nav id="admin-nav-group" class="nav-group hidden" aria-label="Platform Administration">
+          <div class="nav-section-label">Administration</div>
+          <button type="button" class="nav-item" data-nav="admin-dashboard">
+            <span class="nav-icon-circle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+            </span>
+            <span>Admin Dashboard</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="admin-copies">
+            <span class="nav-icon-circle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9 10h6"/></svg>
+            </span>
+            <span>Physical Copies</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="admin-donations">
+            <span class="nav-icon-circle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+            </span>
+            <span>Donation Queue</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="admin-borrowing">
+            <span class="nav-icon-circle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            </span>
+            <span>Borrow &amp; Returns</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="admin-exchanges">
+            <span class="nav-icon-circle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+            </span>
+            <span>Exchange Monitor</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="admin-members">
+            <span class="nav-icon-circle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <span>Members &amp; Schools</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="admin-reports">
+            <span class="nav-icon-circle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            </span>
+            <span>Reports &amp; Logs</span>
+          </button>
+        </nav>
+
+        <!-- Template-inspired MY COLLECTIONS quick category shortcuts -->
+        <div class="sidebar-collections">
+          <div class="nav-section-label">Book Collections</div>
+          <ul class="collection-links" id="sidebar-collection-links">
+            <li><button type="button" class="collection-link" data-category-jump="Fiction">Fiction</button></li>
+            <li><button type="button" class="collection-link" data-category-jump="Science & Technology">Science &amp; Technology</button></li>
+            <li><button type="button" class="collection-link" data-category-jump="Biography">Biography</button></li>
+            <li><button type="button" class="collection-link" data-category-jump="History">History</button></li>
+            <li><button type="button" class="collection-link" data-category-jump="Self-Development">Self-Development</button></li>
+            <li><button type="button" class="collection-link" data-category-jump="Education & Reference">Education &amp; Reference</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" id="logout-btn" class="logout-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="workspace-main">
+      <!-- Template-inspired Top Bar with Prominent Search, Notifications & User Profile -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="sidebar-open" class="icon-btn mobile-only" aria-label="Open navigation">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" x2="21" y1="6" y2="6"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="18" y2="18"/></svg>
+          </button>
+          <form id="global-search-form" class="global-search-bar" role="search">
+            <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="global-search-input" type="search" placeholder="Search books by title, author, category, ISBN, or Copy ID..." aria-label="Search books">
+            <kbd class="search-kbd" aria-hidden="true">/</kbd>
+            <button type="submit" class="search-filter-btn" title="Search Catalogue" aria-label="Search Catalogue">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="6" y2="6"/><line x1="8" x2="16" y1="12" y2="12"/><line x1="11" x2="13" y1="18" y2="18"/></svg>
+            </button>
+          </form>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" id="topbar-quick-add" class="btn btn-primary btn-sm">+ List Book</button>
+
+          <div class="notif-wrapper">
+            <button type="button" id="notif-btn" class="notif-icon-btn" aria-label="Notifications">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+              <span id="notif-count" class="notif-count hidden">0</span>
+            </button>
+            <div id="notif-popover" class="notif-popover hidden" role="dialog" aria-label="Notifications">
+              <div class="notif-header">
+                <strong>Notifications</strong>
+                <button type="button" id="mark-notifs-read" class="inline-link">Mark all read</button>
+              </div>
+              <div id="notif-list" class="notif-list"></div>
+            </div>
+          </div>
+
+          <button type="button" id="topbar-profile-chip" class="profile-chip" data-nav="profile">
+            <span id="user-avatar" class="avatar-circle">OS</span>
+            <span class="profile-chip-meta">
+              <strong id="user-name-label">Member</strong>
+              <span id="user-role-label">Community Member</span>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Demo Mode Indicator Banner (shown only when signed into a fictional isDemo account) -->
+      <div id="demo-mode-strip" class="demo-mode-strip hidden">
+        <span><strong>Demo Mode</strong> · Viewing fictional school &amp; community sample records.</span>
+        <div class="demo-strip-actions">
+          <button type="button" id="quick-switch-demo-btn" class="btn btn-secondary btn-sm">Switch Demo Role</button>
+          <button type="button" id="switch-demo-btn" class="inline-link">Exit to Sign in</button>
+        </div>
+      </div>
+
+      <main id="view-root" class="view-root" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modal-title">Details</h2>
+        <button type="button" id="modal-close" class="icon-btn" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION DIALOG -->
+  <div id="confirm-overlay" class="modal-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-head">
+        <h2 id="confirm-title">Confirm action</h2>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" class="confirm-text"></p>
+        <div class="modal-actions">
+          <button type="button" id="confirm-cancel" class="btn btn-secondary">Cancel</button>
+          <button type="button" id="confirm-ok" class="btn btn-primary">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/schoolViews.js"></script>
+  <script src="js/adminViews.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

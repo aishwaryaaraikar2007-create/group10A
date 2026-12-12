@@ -1,0 +1,136 @@
+[
+  {
+    "id": "demo-act-01",
+    "actorId": "demo-member-aarav",
+    "actorName": "Aarav Sharma",
+    "actorRole": "member",
+    "action": "book.added",
+    "entityType": "book",
+    "entityId": "demo-book-com-01",
+    "summary": "Aarav Sharma listed \"Wings of Fire (Community Copy)\" in Vidyanagar, Bengaluru for borrowing and exchange.",
+    "metadata": {
+      "copyCode": "COM-BLR-001"
+    },
+    "isDemo": true,
+    "createdAt": "2026-11-17T19:32:42.339Z"
+  },
+  {
+    "id": "demo-act-02",
+    "actorId": "demo-member-fatima",
+    "actorName": "Fatima Khan",
+    "actorRole": "member",
+    "action": "donation.submitted",
+    "entityType": "donation",
+    "entityId": "demo-don-approved",
+    "summary": "Fatima Khan submitted a donation of \"The Discovery of India\" to Vidya Jyoti School Library.",
+    "metadata": {},
+    "isDemo": true,
+    "createdAt": "2026-11-24T19:32:42.339Z"
+  },
+  {
+    "id": "demo-act-03",
+    "actorId": "demo-user-school-admin",
+    "actorName": "Meera Nair",
+    "actorRole": "school_admin",
+    "action": "donation.added_to_catalogue",
+    "entityType": "donation",
+    "entityId": "demo-don-approved",
+    "summary": "Meera Nair approved Fatima Khan's donation and added copy GVHS-HIS-02-C2 to Vidya Jyoti School Library.",
+    "metadata": {
+      "copyCode": "GVHS-HIS-02-C2"
+    },
+    "isDemo": true,
+    "createdAt": "2026-11-27T19:32:42.339Z"
+  },
+  {
+    "id": "demo-act-04",
+    "actorId": "demo-member-sneha",
+    "actorName": "Sneha Reddy",
+    "actorRole": "member",
+    "action": "exchange.completed",
+    "entityType": "exchange",
+    "entityId": "demo-ex-completed",
+    "summary": "Sneha Reddy and Nikhil Verma completed an exchange: \"The Psychology of Money\" ↔ \"The Art of Thinking Clearly\" (ownership updated).",
+    "metadata": {},
+    "isDemo": true,
+    "createdAt": "2026-11-28T19:32:42.339Z"
+  },
+  {
+    "id": "demo-act-05",
+    "actorId": "demo-member-sneha",
+    "actorName": "Sneha Reddy",
+    "actorRole": "member",
+    "action": "borrowing.returned",
+    "entityType": "borrowing",
+    "entityId": "demo-bor-com-returned",
+    "summary": "Sneha Reddy confirmed physical return of \"Ikigai\" from Fatima Khan; copy COM-BLR-004 is available again.",
+    "metadata": {},
+    "isDemo": true,
+    "createdAt": "2026-11-29T19:32:42.339Z"
+  },
+  {
+    "id": "demo-act-06",
+    "actorId": "demo-member-aarav",
+    "actorName": "Aarav Sharma",
+    "actorRole": "member",
+    "action": "borrowing.issued",
+    "entityType": "borrowing",
+    "entityId": "demo-bor-com-active",
+    "summary": "Aarav Sharma approved and handed over \"Thinking, Fast and Slow\" (COM-BLR-002) to Nikhil Verma.",
+    "metadata": {},
+    "isDemo": true,
+    "createdAt": "2026-12-05T19:32:42.339Z"
+  },
+  {
+    "id": "demo-act-07",
+    "actorId": "demo-user-school-admin",
+    "actorName": "Meera Nair",
+    "actorRole": "school_admin",
+    "action": "borrowing.issued",
+    "entityType": "borrowing",
+    "entityId": "demo-bor-school-active",
+    "summary": "Meera Nair issued \"A Brief History of Time\" (GVHS-SCI-01-C2) to student Rohan Kulkarni.",
+    "metadata": {},
+    "isDemo": true,
+    "createdAt": "2026-12-07T19:32:42.339Z"
+  },
+  {
+    "id": "demo-act-08",
+    "actorId": "demo-member-sneha",
+    "actorName": "Sneha Reddy",
+    "actorRole": "member",
+    "action": "exchange.accepted",
+    "entityType": "exchange",
+    "entityId": "demo-ex-accepted",
+    "summary": "Sneha Reddy accepted Aarav Sharma's exchange proposal: \"Show Your Work!\" ↔ \"Start With Why\".",
+    "metadata": {},
+    "isDemo": true,
+    "createdAt": "2026-12-09T19:32:42.339Z"
+  },
+  {
+    "id": "demo-act-09",
+    "actorId": "demo-member-vikram",
+    "actorName": "Vikram Joshi",
+    "actorRole": "member",
+    "action": "donation.submitted",
+    "entityType": "donation",
+    "entityId": "demo-don-pending",
+    "summary": "Vikram Joshi submitted \"The Design of Everyday Things\" for donation approval.",
+    "metadata": {},
+    "isDemo": true,
+    "createdAt": "2026-12-10T19:32:42.339Z"
+  },
+  {
+    "id": "demo-act-10",
+    "actorId": "demo-student-diya",
+    "actorName": "Diya Subramanian",
+    "actorRole": "student",
+    "action": "borrowing.return_requested",
+    "entityType": "borrowing",
+    "entityId": "demo-bor-school-return-req",
+    "summary": "Diya Subramanian initiated return for \"The Alchemist\" (GVHS-FIC-02-C2) at Vidya Jyoti Desk.",
+    "metadata": {},
+    "isDemo": true,
+    "createdAt": "2026-12-11T19:32:42.339Z"
+  }
+]
