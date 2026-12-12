@@ -2,11 +2,10 @@ const express = require("express");
 const session = require("express-session");
 const bcrypt = require("bcryptjs");
 const path = require("path");
-const crypto = require("crypto");
 
 const { initializeDataStore, readCollection, writeCollection } = require("./server/dataStore");
 const { seedDemoDataIfNeeded } = require("./server/seedDemoData");
-const { attachUser, requireCsrfGuard } = require("./server/middleware/auth");
+const { getSessionSecret, attachUser, requireCsrfGuard } = require("./server/middleware/auth");
 const { makeId, isValidEmail } = require("./server/utils/helpers");
 
 const authRoutes = require("./server/routes/authRoutes");
@@ -21,11 +20,13 @@ const reportRoutes = require("./server/routes/reportRoutes");
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
+const PUBLIC_DIR = path.join(__dirname, "public");
+const INDEX_HTML = path.join(PUBLIC_DIR, "index.html");
 
 app.set("trust proxy", 1);
 app.use(express.json({ limit: "256kb" }));
 
-const sessionSecret = process.env.SESSION_SECRET || crypto.randomBytes(32).toString("hex");
+const sessionSecret = getSessionSecret();
 
 app.use((req, res, next) => {
   const isHttps = req.secure || req.get("x-forwarded-proto") === "https";
@@ -66,7 +67,31 @@ app.use(
   })
 );
 
-app.use(express.static(path.join(__dirname, "public")));
+app.use(express.static(PUBLIC_DIR));
+
+let initPromise = null;
+function ensureInitialized() {
+  if (!initPromise) {
+    initPromise = (async () => {
+      initializeDataStore();
+      seedDemoDataIfNeeded();
+      await syncEnvAdminIfConfigured();
+    })().catch(error => {
+      initPromise = null;
+      throw error;
+    });
+  }
+  return initPromise;
+}
+
+app.use("/api", async (req, res, next) => {
+  try {
+    await ensureInitialized();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
 
 app.use("/api", attachUser);
 app.use("/api", requireCsrfGuard);
@@ -83,6 +108,17 @@ app.use("/api", reportRoutes);
 
 app.use("/api", (req, res) => {
   res.status(404).json({ error: "API endpoint not found." });
+});
+
+app.get("/", (req, res) => {
+  res.sendFile(INDEX_HTML);
+});
+
+app.get("*", (req, res, next) => {
+  if (req.path.startsWith("/api/") || path.extname(req.path)) {
+    return next();
+  }
+  res.sendFile(INDEX_HTML);
 });
 
 app.use((err, req, res, _next) => {
@@ -129,9 +165,7 @@ async function syncEnvAdminIfConfigured() {
 }
 
 async function startServer() {
-  initializeDataStore();
-  seedDemoDataIfNeeded();
-  await syncEnvAdminIfConfigured();
+  await ensureInitialized();
 
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`OpenShelf Digital Public Library running at http://localhost:${PORT}`);
@@ -145,4 +179,8 @@ if (require.main === module) {
   });
 }
 
-module.exports = { app, startServer };
+app.app = app;
+app.startServer = startServer;
+app.ensureInitialized = ensureInitialized;
+
+module.exports = app;

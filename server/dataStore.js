@@ -1,8 +1,32 @@
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
 const crypto = require("crypto");
 
-const DATA_DIR = path.join(__dirname, "..", "data");
+const BUNDLED_DATA_DIR = path.join(__dirname, "..", "data");
+
+function resolveDataDir() {
+  const isServerless = Boolean(
+    process.env.VERCEL ||
+    process.env.AWS_LAMBDA_FUNCTION_NAME ||
+    process.env.NOW_REGION
+  );
+  if (isServerless) {
+    return path.join(os.tmpdir(), "openshelf-data");
+  }
+  try {
+    if (!fs.existsSync(BUNDLED_DATA_DIR)) {
+      fs.mkdirSync(BUNDLED_DATA_DIR, { recursive: true });
+    }
+    fs.accessSync(BUNDLED_DATA_DIR, fs.constants.W_OK);
+    return BUNDLED_DATA_DIR;
+  } catch {
+    return path.join(os.tmpdir(), "openshelf-data");
+  }
+}
+
+const DATA_DIR = resolveDataDir();
+const IS_EPHEMERAL_STORAGE = DATA_DIR !== BUNDLED_DATA_DIR;
 
 const COLLECTION_FILES = {
   schools: "schools.json",
@@ -18,6 +42,7 @@ const COLLECTION_FILES = {
 };
 
 let writeQueue = Promise.resolve();
+let ephemeralBootstrapped = false;
 
 function getFilePath(collectionName) {
   const fileName = COLLECTION_FILES[collectionName] || collectionName;
@@ -28,10 +53,29 @@ function getFilePath(collectionName) {
   return resolved;
 }
 
+function bootstrapEphemeralData() {
+  if (!IS_EPHEMERAL_STORAGE || ephemeralBootstrapped) return;
+  ephemeralBootstrapped = true;
+
+  if (!fs.existsSync(BUNDLED_DATA_DIR)) return;
+
+  for (const fileName of Object.values(COLLECTION_FILES)) {
+    const srcPath = path.resolve(BUNDLED_DATA_DIR, fileName);
+    const destPath = path.resolve(DATA_DIR, fileName);
+    if (!srcPath.startsWith(BUNDLED_DATA_DIR + path.sep) || !destPath.startsWith(DATA_DIR + path.sep)) {
+      continue;
+    }
+    if (!fs.existsSync(destPath) && fs.existsSync(srcPath)) {
+      fs.copyFileSync(srcPath, destPath);
+    }
+  }
+}
+
 function ensureDataDir() {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
+  bootstrapEphemeralData();
 }
 
 function readCollection(collectionName) {
