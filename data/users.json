@@ -1,33 +1,9 @@
 [
   {
-    "id": "aff5d816-dbe7-479d-8bc5-b35cf96caf9a",
-    "name": "OpenShelf Demo",
-    "email": "openshelf.demo@gmail.com",
-<<<<<<< HEAD
-    "passwordHash": "$2a$10$/.hWXyayhAenRlZmEUAtzectLTLEEcgtEO7y0ZInQ6kJkcpEQqTE6",
-=======
-    "passwordHash": "$2a$10$WHC7yeJcjgpee9jPAUbHOeEEcaJykh71k64sGTU42eHhOyT0wBfzW",
-    "role": "member",
-    "membershipType": "individual",
-    "organizationName": "",
-    "schoolId": null,
-    "studentCode": "",
-    "grade": "",
-    "city": "",
-    "locality": "",
-    "preferredHandoverLocation": "",
-    "phone": "",
-    "bio": "",
-    "status": "active",
-    "isDemo": false,
->>>>>>> ec679a270710663ace9cb51a28dbb3e7f6ba4728
-    "createdAt": "2026-11-27T19:08:30.463Z"
-  },
-  {
     "id": "demo-user-school-admin",
     "name": "Meera Nair",
     "email": "meera.librarian@greenvalley-demo.example",
-    "passwordHash": "$2a$08$WA7Bd5Vo7xFZyazWp0RgFuCRm8GvbhUT0.vssVs.0diypjQinNbKO",
+    "passwordHash": "$2a$08$wB19NiLxER6Ij6Y.c.ZnruzHMAuxtWQA52z8K0nX9FhjLNzSsmX2y",
     "role": "school_admin",
     "membershipType": "school",
     "organizationName": "Green Valley Public High School",
@@ -41,13 +17,13 @@
     "bio": "Chief Librarian at Green Valley Public High School managing physical copy inventory and student reading circles.",
     "status": "active",
     "isDemo": true,
-    "createdAt": "2026-10-13T19:32:42.338Z"
+    "createdAt": "2026-10-13T20:51:46.038Z"
   },
   {
     "id": "demo-student-rohan",
     "name": "Rohan Kulkarni",
     "email": "rohan.k@greenvalley-demo.example",
-    "passwordHash": "$2a$08$WA7Bd5Vo7xFZyazWp0RgFuCRm8GvbhUT0.vssVs.0diypjQinNbKO",
+    "passwordHash": "$2a$08$wB19NiLxER6Ij6Y.c.ZnruzHMAuxtWQA52z8K0nX9FhjLNzSsmX2y",
     "role": "student",
     "membershipType": "school",
     "organizationName": "Green Valley Public High School",
@@ -61,13 +37,13 @@
     "bio": "Science club member exploring astrophysics and software fundamentals.",
     "status": "active",
     "isDemo": true,
-    "createdAt": "2026-10-28T19:32:42.338Z"
+    "createdAt": "2026-10-28T20:51:46.038Z"
   },
   {
     "id": "demo-student-ananya",
     "name": "Ananya Deshmukh",
     "email": "ananya.d@greenvalley-demo.example",
-    "passwordHash": "$2a$08$WA7Bd5Vo7xFZyazWp0RgFuCRm8GvbhUT0.vssVs.0diypjQinNbKO",
+    "passwordHash": "$2a$08$wB19NiLxER6Ij6Y.c.ZnruzHMAuxtWQA52z8K0nX9FhjLNzSsmX2y",
     "role": "student",
     "membershipType": "school",
     "organizationName": "Green Valley Public High School",
@@ -81,13 +57,13 @@
     "bio": "Debate society captain reading history, biographies, and productivity books.",
     "status": "active",
     "isDemo": true,
-    "createdAt": "2026-10-29T19:32:42.338Z"
+    "createdAt": "2026-10-29T20:51:46.038Z"
   },
   {
     "id": "demo-student-kabir",
     "name": "Kabir Menon",
     "email": "kabir.m@greenvalley-demo.example",
-    "passwordHash": "$2a$08$WA7Bd5Vo7xFZyazWp0RgFuCRm8GvbhUT0.vssVs.0diypjQinNbKO",
+    "passwordHash": "$2a$08$wB19NiLxER6Ij6Y.c.ZnruzHMAuxtWQA52z8K0nX9FhjLNzSsmX2y",
     "role": "student",
     "membershipType": "school",
     "organizationName": "Green Valley Public High School",
@@ -101,13 +77,13 @@
     "bio": "Astronomy enthusiast and young reader.",
     "status": "active",
     "isDemo": true,
-    "createdAt": "2026-10-31T19:32:42.338Z"
+    "createdAt": "2026-10-31T20:51:46.038Z"
   },
   {
     "id": "demo-student-diya",
     "name": "Diya Subramanian",
     "email": "diya.s@greenvalley-demo.example",
-    "passwordHash": "$2a$08$WA7Bd5Vo7xFZyazWp0RgFuCRm8GvbhUT0.vssVs.0diypjQinNbKO",
+    "passwordHash": "$2a$08$wB19NiLxER6Ij6Y.c.ZnruzHMAuxtWQA52z8K0nX9FhjLNzSsmX2y",
     "role": "student",
     "membershipType": "school",
     "organizationName": "Green Valley Public High School",
@@ -121,13 +97,13 @@
     "bio": "Literature editor preparing for university entrance exams.",
     "status": "active",
     "isDemo": true,
-    "createdAt": "2026-11-02T19:32:42.338Z"
+    "createdAt": "2026-11-02T20:51:46.038Z"
   },
   {
     "id": "demo-member-aarav",
     "name": "Aarav Sharma",
     "email": "aarav.sharma@openshelf-demo.example",
-    "passwordHash": "$2a$08$WA7Bd5Vo7xFZyazWp0RgFuCRm8GvbhUT0.vssVs.0diypjQinNbKO",
+    "passwordHash": "$2a$08$wB19NiLxER6Ij6Y.c.ZnruzHMAuxtWQA52z8K0nX9FhjLNzSsmX2y",
     "role": "member",
     "membershipType": "individual",
     "organizationName": "",
@@ -141,13 +117,13 @@
     "bio": "Community reader sharing biographies, behavioral economics, and creative thinking books.",
     "status": "active",
     "isDemo": true,
-    "createdAt": "2026-10-23T19:32:42.338Z"
+    "createdAt": "2026-10-23T20:51:46.038Z"
   },
   {
     "id": "demo-member-sneha",
     "name": "Sneha Reddy",
     "email": "sneha.reddy@openshelf-demo.example",
-    "passwordHash": "$2a$08$WA7Bd5Vo7xFZyazWp0RgFuCRm8GvbhUT0.vssVs.0diypjQinNbKO",
+    "passwordHash": "$2a$08$wB19NiLxER6Ij6Y.c.ZnruzHMAuxtWQA52z8K0nX9FhjLNzSsmX2y",
     "role": "member",
     "membershipType": "individual",
     "organizationName": "",
@@ -161,13 +137,13 @@
     "bio": "Product designer who loves swapping design, mindfulness, and modern history reads.",
     "status": "active",
     "isDemo": true,
-    "createdAt": "2026-10-25T19:32:42.338Z"
+    "createdAt": "2026-10-25T20:51:46.038Z"
   },
   {
     "id": "demo-member-vikram",
     "name": "Vikram Joshi",
     "email": "vikram.joshi@openshelf-demo.example",
-    "passwordHash": "$2a$08$WA7Bd5Vo7xFZyazWp0RgFuCRm8GvbhUT0.vssVs.0diypjQinNbKO",
+    "passwordHash": "$2a$08$wB19NiLxER6Ij6Y.c.ZnruzHMAuxtWQA52z8K0nX9FhjLNzSsmX2y",
     "role": "member",
     "membershipType": "individual",
     "organizationName": "",
@@ -181,13 +157,13 @@
     "bio": "Startup mentor donating engineering guides and exchanging leadership books.",
     "status": "active",
     "isDemo": true,
-    "createdAt": "2026-10-27T19:32:42.338Z"
+    "createdAt": "2026-10-27T20:51:46.038Z"
   },
   {
     "id": "demo-member-fatima",
     "name": "Fatima Khan",
     "email": "fatima.khan@openshelf-demo.example",
-    "passwordHash": "$2a$08$WA7Bd5Vo7xFZyazWp0RgFuCRm8GvbhUT0.vssVs.0diypjQinNbKO",
+    "passwordHash": "$2a$08$wB19NiLxER6Ij6Y.c.ZnruzHMAuxtWQA52z8K0nX9FhjLNzSsmX2y",
     "role": "member",
     "membershipType": "individual",
     "organizationName": "",
@@ -201,13 +177,13 @@
     "bio": "History teacher and active book donor supporting local school libraries.",
     "status": "active",
     "isDemo": true,
-    "createdAt": "2026-10-28T19:32:42.338Z"
+    "createdAt": "2026-10-28T20:51:46.038Z"
   },
   {
     "id": "demo-member-nikhil",
     "name": "Nikhil Verma",
     "email": "nikhil.verma@openshelf-demo.example",
-    "passwordHash": "$2a$08$WA7Bd5Vo7xFZyazWp0RgFuCRm8GvbhUT0.vssVs.0diypjQinNbKO",
+    "passwordHash": "$2a$08$wB19NiLxER6Ij6Y.c.ZnruzHMAuxtWQA52z8K0nX9FhjLNzSsmX2y",
     "role": "member",
     "membershipType": "individual",
     "organizationName": "",
@@ -221,6 +197,6 @@
     "bio": "Weekend book club organizer exchanging popular science and personal finance titles.",
     "status": "active",
     "isDemo": true,
-    "createdAt": "2026-10-30T19:32:42.338Z"
+    "createdAt": "2026-10-30T20:51:46.038Z"
   }
 ]

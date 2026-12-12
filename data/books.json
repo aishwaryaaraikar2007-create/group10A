@@ -1,22 +1,5 @@
 [
   {
-    "id": "ee2d020f-ec99-4f26-80ff-5bd8ea1e654e",
-    "ownerId": "aff5d816-dbe7-479d-8bc5-b35cf96caf9a",
-    "schoolId": null,
-    "title": "Study Hacks",
-    "author": "Anand Sharma",
-    "category": "motivational",
-    "isbn": "",
-    "description": "Study tips and motivation through  real life examples\nexamples",
-    "publishedYear": null,
-    "pages": null,
-    "coverTone": "",
-    "sourceType": "community",
-    "isDemo": false,
-    "createdAt": "2026-11-28T19:20:48.357Z",
-    "updatedAt": "2026-11-28T19:20:48.357Z"
-  },
-  {
     "id": "demo-book-gvhs-01",
     "ownerId": "demo-user-school-admin",
     "schoolId": "demo-school-gvhs",
@@ -30,8 +13,8 @@
     "coverTone": "amber",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-15T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-15T20:51:46.038Z",
+    "updatedAt": "2026-12-10T20:51:46.038Z"
   },
   {
     "id": "demo-book-gvhs-02",
@@ -47,8 +30,8 @@
     "coverTone": "cobalt",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-15T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-15T20:51:46.038Z",
+    "updatedAt": "2026-12-10T20:51:46.038Z"
   },
   {
     "id": "demo-book-gvhs-03",
@@ -64,8 +47,8 @@
     "coverTone": "slate",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-16T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-16T20:51:46.038Z",
+    "updatedAt": "2026-12-10T20:51:46.038Z"
   },
   {
     "id": "demo-book-gvhs-04",
@@ -81,8 +64,8 @@
     "coverTone": "indigo",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-16T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-16T20:51:46.038Z",
+    "updatedAt": "2026-12-10T20:51:46.038Z"
   },
   {
     "id": "demo-book-gvhs-05",
@@ -98,8 +81,8 @@
     "coverTone": "teal",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-17T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-17T20:51:46.038Z",
+    "updatedAt": "2026-12-10T20:51:46.038Z"
   },
   {
     "id": "demo-book-gvhs-06",
@@ -115,8 +98,8 @@
     "coverTone": "indigo",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-17T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-17T20:51:46.038Z",
+    "updatedAt": "2026-12-10T20:51:46.038Z"
   },
   {
     "id": "demo-book-gvhs-07",
@@ -132,8 +115,8 @@
     "coverTone": "cobalt",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-18T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-18T20:51:46.038Z",
+    "updatedAt": "2026-12-10T20:51:46.038Z"
   },
   {
     "id": "demo-book-gvhs-08",
@@ -149,8 +132,8 @@
     "coverTone": "sky",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-18T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-18T20:51:46.038Z",
+    "updatedAt": "2026-12-10T20:51:46.038Z"
   },
   {
     "id": "demo-book-gvhs-09",
@@ -166,8 +149,8 @@
     "coverTone": "teal",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-19T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-19T20:51:46.038Z",
+    "updatedAt": "2026-12-10T20:51:46.038Z"
   },
   {
     "id": "demo-book-gvhs-10",
@@ -183,8 +166,8 @@
     "coverTone": "slate",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-19T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-19T20:51:46.038Z",
+    "updatedAt": "2026-12-10T20:51:46.038Z"
   },
   {
     "id": "demo-book-gvhs-11",
@@ -200,8 +183,8 @@
     "coverTone": "sky",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-20T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-20T20:51:46.038Z",
+    "updatedAt": "2026-12-10T20:51:46.038Z"
   },
   {
     "id": "demo-book-gvhs-12",
@@ -217,8 +200,8 @@
     "coverTone": "slate",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-20T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-20T20:51:46.038Z",
+    "updatedAt": "2026-12-10T20:51:46.038Z"
   },
   {
     "id": "demo-book-gvhs-13",
@@ -234,8 +217,8 @@
     "coverTone": "rose",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-21T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-21T20:51:46.038Z",
+    "updatedAt": "2026-12-10T20:51:46.038Z"
   },
   {
     "id": "demo-book-gvhs-14",
@@ -251,8 +234,8 @@
     "coverTone": "emerald",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-21T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-21T20:51:46.038Z",
+    "updatedAt": "2026-12-10T20:51:46.038Z"
   },
   {
     "id": "demo-book-gvhs-15",
@@ -268,8 +251,8 @@
     "coverTone": "amber",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-22T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-22T20:51:46.038Z",
+    "updatedAt": "2026-12-10T20:51:46.038Z"
   },
   {
     "id": "demo-book-gvhs-16",
@@ -285,8 +268,8 @@
     "coverTone": "amber",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-22T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-22T20:51:46.038Z",
+    "updatedAt": "2026-12-10T20:51:46.038Z"
   },
   {
     "id": "demo-book-gvhs-17",
@@ -302,8 +285,8 @@
     "coverTone": "indigo",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-23T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-23T20:51:46.038Z",
+    "updatedAt": "2026-12-10T20:51:46.038Z"
   },
   {
     "id": "demo-book-gvhs-18",
@@ -319,8 +302,8 @@
     "coverTone": "teal",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-23T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-23T20:51:46.038Z",
+    "updatedAt": "2026-12-10T20:51:46.038Z"
   },
   {
     "id": "demo-book-gvhs-19",
@@ -336,8 +319,8 @@
     "coverTone": "cobalt",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-24T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-24T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-gvhs-20",
@@ -353,8 +336,8 @@
     "coverTone": "rose",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-24T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-24T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-gvhs-21",
@@ -370,8 +353,8 @@
     "coverTone": "cobalt",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-25T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-25T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-gvhs-22",
@@ -387,8 +370,8 @@
     "coverTone": "sky",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-25T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-25T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-gvhs-23",
@@ -404,8 +387,8 @@
     "coverTone": "emerald",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-26T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-26T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-gvhs-24",
@@ -421,8 +404,8 @@
     "coverTone": "teal",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-26T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-26T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-gvhs-25",
@@ -438,8 +421,8 @@
     "coverTone": "amber",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-27T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-27T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-gvhs-26",
@@ -455,8 +438,8 @@
     "coverTone": "indigo",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-27T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-27T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-gvhs-27",
@@ -472,8 +455,8 @@
     "coverTone": "cobalt",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-28T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-28T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-gvhs-28",
@@ -489,8 +472,8 @@
     "coverTone": "sky",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-28T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-28T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-gvhs-29",
@@ -506,8 +489,8 @@
     "coverTone": "emerald",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-29T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-29T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-gvhs-30",
@@ -523,8 +506,8 @@
     "coverTone": "slate",
     "sourceType": "school",
     "isDemo": true,
-    "createdAt": "2026-10-29T19:32:42.338Z",
-    "updatedAt": "2026-12-10T19:32:42.338Z"
+    "createdAt": "2026-10-29T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-com-01",
@@ -540,8 +523,8 @@
     "coverTone": "sky",
     "sourceType": "community",
     "isDemo": true,
-    "createdAt": "2026-11-07T19:32:42.339Z",
-    "updatedAt": "2026-12-10T19:32:42.339Z"
+    "createdAt": "2026-11-07T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-com-02",
@@ -557,8 +540,8 @@
     "coverTone": "cobalt",
     "sourceType": "community",
     "isDemo": true,
-    "createdAt": "2026-11-08T19:32:42.339Z",
-    "updatedAt": "2026-12-10T19:32:42.339Z"
+    "createdAt": "2026-11-08T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-com-03",
@@ -574,8 +557,8 @@
     "coverTone": "amber",
     "sourceType": "community",
     "isDemo": true,
-    "createdAt": "2026-11-09T19:32:42.339Z",
-    "updatedAt": "2026-12-10T19:32:42.339Z"
+    "createdAt": "2026-11-09T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-com-04",
@@ -591,8 +574,8 @@
     "coverTone": "teal",
     "sourceType": "community",
     "isDemo": true,
-    "createdAt": "2026-11-10T19:32:42.339Z",
-    "updatedAt": "2026-12-10T19:32:42.339Z"
+    "createdAt": "2026-11-10T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-com-05",
@@ -608,8 +591,8 @@
     "coverTone": "indigo",
     "sourceType": "community",
     "isDemo": true,
-    "createdAt": "2026-11-11T19:32:42.339Z",
-    "updatedAt": "2026-12-10T19:32:42.339Z"
+    "createdAt": "2026-11-11T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-com-06",
@@ -625,8 +608,8 @@
     "coverTone": "emerald",
     "sourceType": "community",
     "isDemo": true,
-    "createdAt": "2026-11-12T19:32:42.339Z",
-    "updatedAt": "2026-12-10T19:32:42.339Z"
+    "createdAt": "2026-11-12T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-com-07",
@@ -642,8 +625,8 @@
     "coverTone": "cobalt",
     "sourceType": "community",
     "isDemo": true,
-    "createdAt": "2026-11-13T19:32:42.339Z",
-    "updatedAt": "2026-12-10T19:32:42.339Z"
+    "createdAt": "2026-11-13T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-com-08",
@@ -659,8 +642,8 @@
     "coverTone": "sky",
     "sourceType": "community",
     "isDemo": true,
-    "createdAt": "2026-11-14T19:32:42.339Z",
-    "updatedAt": "2026-12-10T19:32:42.339Z"
+    "createdAt": "2026-11-14T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-com-14",
@@ -676,8 +659,8 @@
     "coverTone": "teal",
     "sourceType": "community",
     "isDemo": true,
-    "createdAt": "2026-11-15T19:32:42.339Z",
-    "updatedAt": "2026-12-10T19:32:42.339Z"
+    "createdAt": "2026-11-15T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-com-09",
@@ -693,8 +676,8 @@
     "coverTone": "rose",
     "sourceType": "community",
     "isDemo": true,
-    "createdAt": "2026-11-16T19:32:42.339Z",
-    "updatedAt": "2026-12-10T19:32:42.339Z"
+    "createdAt": "2026-11-16T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-com-10",
@@ -710,8 +693,8 @@
     "coverTone": "amber",
     "sourceType": "community",
     "isDemo": true,
-    "createdAt": "2026-11-17T19:32:42.339Z",
-    "updatedAt": "2026-12-10T19:32:42.339Z"
+    "createdAt": "2026-11-17T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-com-11",
@@ -727,8 +710,8 @@
     "coverTone": "indigo",
     "sourceType": "community",
     "isDemo": true,
-    "createdAt": "2026-11-18T19:32:42.339Z",
-    "updatedAt": "2026-12-10T19:32:42.339Z"
+    "createdAt": "2026-11-18T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-com-12",
@@ -744,8 +727,8 @@
     "coverTone": "cobalt",
     "sourceType": "community",
     "isDemo": true,
-    "createdAt": "2026-11-19T19:32:42.339Z",
-    "updatedAt": "2026-12-10T19:32:42.339Z"
+    "createdAt": "2026-11-19T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   },
   {
     "id": "demo-book-com-13",
@@ -761,7 +744,7 @@
     "coverTone": "slate",
     "sourceType": "community",
     "isDemo": true,
-    "createdAt": "2026-11-20T19:32:42.339Z",
-    "updatedAt": "2026-12-10T19:32:42.339Z"
+    "createdAt": "2026-11-20T20:51:46.039Z",
+    "updatedAt": "2026-12-10T20:51:46.039Z"
   }
 ]
