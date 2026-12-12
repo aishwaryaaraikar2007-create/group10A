@@ -1,6 +1,8 @@
 const bcrypt = require("bcryptjs");
-const crypto = require("crypto");
 const { readCollection, writeCollection } = require("./dataStore");
+
+// Clearly identified test password strictly for fictional demonstration accounts only (never real accounts or Platform Admin)
+const DEMO_ACCOUNT_PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD || "OpenShelfDemo#2026";
 
 function daysAgo(days) {
   return new Date(Date.now() - days * 86400000).toISOString();
@@ -11,8 +13,7 @@ function daysFromNow(days) {
 }
 
 function buildDemoDataset() {
-  // Per-install non-guessable bcrypt hash for fictional demo accounts (signed in via demo switcher only; never hardcoded credentials)
-  const demoHash = bcrypt.hashSync(crypto.randomBytes(24).toString("hex"), 8);
+  const demoHash = bcrypt.hashSync(DEMO_ACCOUNT_PASSWORD, 8);
 
   const SCHOOL_ID = "demo-school-gvhs";
   const SCHOOL_ADMIN_ID = "demo-user-school-admin";
@@ -887,13 +888,46 @@ function buildDemoDataset() {
   };
 }
 
+function syncDemoAccountPasswords() {
+  const users = readCollection("users");
+  const demoUsers = users.filter(u => u.isDemo === true && u.role !== "admin");
+  if (!demoUsers.length) return;
+
+  const needsUpdate = demoUsers.some(
+    u => !u.passwordHash || !bcrypt.compareSync(DEMO_ACCOUNT_PASSWORD, u.passwordHash)
+  );
+  if (!needsUpdate) return;
+
+  const demoHash = bcrypt.hashSync(DEMO_ACCOUNT_PASSWORD, 8);
+  let changed = false;
+  for (const user of users) {
+    if (user.isDemo === true && user.role !== "admin") {
+      user.passwordHash = demoHash;
+      changed = true;
+    }
+  }
+  if (changed) {
+    writeCollection("users", users);
+  }
+}
+
 function seedDemoDataIfNeeded() {
   const existingSchools = readCollection("schools");
+  const existingUsers = readCollection("users");
+  const existingBooks = readCollection("books");
   const existingCopies = readCollection("copies");
-  if (existingSchools.some(s => s.isDemo) && existingCopies.some(c => c.isDemo)) {
+  if (
+    existingSchools.some(s => s.isDemo) &&
+    existingUsers.some(u => u.isDemo) &&
+    existingBooks.some(b => b.isDemo) &&
+    existingCopies.some(c => c.isDemo)
+  ) {
+    syncDemoAccountPasswords();
     return { seeded: false };
   }
-  return insertDemoRecords(false);
+  const result = insertDemoRecords(false);
+  syncDemoAccountPasswords();
+  return result;
 }
 
 function insertDemoRecords(replaceExistingDemo = false) {
@@ -929,6 +963,7 @@ function resetDemoData() {
 }
 
 module.exports = {
+  DEMO_ACCOUNT_PASSWORD,
   seedDemoDataIfNeeded,
   resetDemoData
 };

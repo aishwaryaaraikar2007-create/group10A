@@ -82,12 +82,25 @@ function readCollection(collectionName) {
   ensureDataDir();
   const fullPath = getFilePath(collectionName);
   try {
-    const raw = fs.readFileSync(fullPath, "utf8").trim();
+    const raw = fs.readFileSync(fullPath, "utf8").replace(/^\uFEFF/, "").trim();
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
   } catch (error) {
     if (error.code === "ENOENT") return [];
+    if (error instanceof SyntaxError) {
+      const backupPath = `${fullPath}.corrupt.${Date.now()}.bak`;
+      try {
+        fs.copyFileSync(fullPath, backupPath);
+      } catch {
+        // Ignore backup failure if filesystem is restricted
+      }
+      console.warn(
+        `Recovered invalid JSON in ${path.basename(fullPath)} (backup saved to ${path.basename(backupPath)}): ${error.message}`
+      );
+      writeCollection(collectionName, []);
+      return [];
+    }
     throw error;
   }
 }

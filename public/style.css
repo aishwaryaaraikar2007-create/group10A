@@ -516,6 +516,144 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .demo-account-btn span { display: block; font-size: 12px; color: var(--text-muted); }
 .demo-account-action { font-size: 12px; font-weight: 600; color: var(--blue-700); white-space: nowrap; }
 
+.demo-creds-box,
+.demo-login-hint {
+  background: var(--blue-50);
+  border: 1px solid rgba(22, 163, 74, 0.22);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+  margin-bottom: 6px;
+}
+.demo-login-hint {
+  margin-top: 14px;
+  margin-bottom: 0;
+}
+.demo-creds-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.demo-creds-badge {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--blue-700);
+}
+.demo-creds-row,
+.demo-creds-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+.demo-password-code,
+.demo-creds-line code {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 600;
+  background: #ffffff;
+  color: var(--blue-700);
+  border: 1px solid rgba(22, 163, 74, 0.25);
+  border-radius: 6px;
+  padding: 2px 7px;
+  user-select: all;
+}
+.demo-creds-disclaimer {
+  margin: 4px 0 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+.demo-account-row {
+  width: 100%;
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+}
+.demo-account-row:hover {
+  border-color: var(--blue-500);
+  background: var(--blue-50);
+}
+.demo-account-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.demo-account-main strong { display: block; font-size: 13.5px; color: var(--text-primary); }
+.demo-account-main span { display: block; font-size: 12px; color: var(--text-muted); }
+.demo-email-chip {
+  display: inline-block;
+  margin-top: 3px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--blue-700);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(22, 163, 74, 0.18);
+  border-radius: 5px;
+  padding: 1px 6px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.demo-account-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.demo-fill-btn,
+.demo-enter-btn {
+  border-radius: 7px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+}
+.demo-fill-btn {
+  background: #ffffff;
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+.demo-fill-btn:hover {
+  border-color: var(--blue-500);
+  color: var(--blue-700);
+}
+.demo-enter-btn {
+  background: var(--blue-700);
+  color: #ffffff;
+  border: 1px solid var(--blue-700);
+}
+.demo-enter-btn:hover {
+  background: var(--blue-600);
+}
+.btn-xs {
+  padding: 4px 9px;
+  font-size: 11.5px;
+}
+
 .form-feedback {
   margin-top: 12px;
   font-size: 13px;

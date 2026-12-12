@@ -1,6 +1,7 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const { readCollection, writeCollection, withWriteLock } = require("../dataStore");
+const { DEMO_ACCOUNT_PASSWORD } = require("../seedDemoData");
 const { issueSessionToken, revokeSessionToken, requireLogin } = require("../middleware/auth");
 const {
   MEMBERSHIP_TYPES,
@@ -48,7 +49,11 @@ router.get("/auth/demo-accounts", (req, res) => {
           : `Community Member · ${[u.locality, u.city].filter(Boolean).join(", ")}`
     }));
 
-  res.json({ demoAccounts });
+  res.json({
+    demoAccounts,
+    demoPassword: DEMO_ACCOUNT_PASSWORD,
+    demoNote: "For demonstration only — fictional test credentials for sample accounts. Real member and Platform Admin passwords are never displayed."
+  });
 });
 
 // Demo-only quick sign-in strictly limited to fictional isDemo accounts (never admin or real users)

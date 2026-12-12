@@ -140,11 +140,16 @@
 
   async function loadDemoAccountsPanel() {
     const container = document.getElementById("demo-account-list");
+    const loginHint = document.getElementById("login-demo-hint");
     try {
       const data = await api("/api/auth/demo-accounts");
       const list = data.demoAccounts || [];
+      const demoPassword = data.demoPassword || "";
+      const demoNote = data.demoNote || "For demonstration only — fictional test credentials.";
+
       if (!list.length) {
         container.innerHTML = `<p class="muted-text">No demonstration accounts are currently configured.</p>`;
+        if (loginHint) loginHint.classList.add("hidden");
         return;
       }
 
@@ -152,26 +157,93 @@
       const members = list.filter(a => a.role === "member");
       const students = list.filter(a => a.role === "student");
 
+      if (loginHint && demoPassword) {
+        const sampleEmail = (schoolAdmins[0] || members[0] || list[0]).email;
+        loginHint.classList.remove("hidden");
+        loginHint.innerHTML = `
+          <div class="demo-creds-head">
+            <span class="demo-creds-badge">Demo Test Login</span>
+            <button type="button" class="inline-link" data-copy-demo-pw="${escapeHtml(demoPassword)}">Copy password</button>
+          </div>
+          <div class="demo-creds-line">
+            <span>Demo password (all sample accounts):</span>
+            <code>${escapeHtml(demoPassword)}</code>
+          </div>
+          <div class="demo-creds-line">
+            <span>Example email:</span>
+            <code>${escapeHtml(sampleEmail)}</code>
+          </div>
+          <p class="demo-creds-disclaimer">For demonstration only — never used for real accounts or Platform Admin.</p>
+        `;
+        loginHint.querySelector("[data-copy-demo-pw]")?.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(demoPassword);
+            toast("Demo test password copied.", "success");
+          } catch {
+            toast(`Demo password: ${demoPassword}`, "info");
+          }
+        });
+      }
+
+      const credsBanner = demoPassword ? `
+        <div class="demo-creds-box">
+          <div class="demo-creds-head">
+            <span class="demo-creds-badge">Demo-Only Test Credentials</span>
+            <button type="button" class="btn btn-secondary btn-xs" id="copy-demo-password-btn">Copy Password</button>
+          </div>
+          <div class="demo-creds-row">
+            <span>Password for all fictional demo accounts:</span>
+            <code class="demo-password-code">${escapeHtml(demoPassword)}</code>
+          </div>
+          <p class="demo-creds-disclaimer">${escapeHtml(demoNote)}</p>
+        </div>
+      ` : "";
+
       const renderGroup = (heading, items) => items.length ? `
         <div class="demo-group-label">${heading}</div>
         ${items.map(acc => `
-          <button type="button" class="demo-account-btn" data-demo-login-id="${escapeHtml(acc.id)}">
-            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-              <span class="author-avatar ${avatarTone(acc.name)}" style="width:34px;height:34px;font-size:12px;">${initials(acc.name)}</span>
+          <div class="demo-account-row">
+            <button type="button" class="demo-account-main" data-demo-login-id="${escapeHtml(acc.id)}">
+              <span class="author-avatar ${avatarTone(acc.name)}" style="width:34px;height:34px;font-size:12px;flex-shrink:0;">${initials(acc.name)}</span>
               <div style="min-width:0;">
                 <strong>${escapeHtml(acc.name)}</strong>
                 <span>${escapeHtml(acc.label)}</span>
+                <code class="demo-email-chip">${escapeHtml(acc.email)}</code>
               </div>
+            </button>
+            <div class="demo-account-actions">
+              ${demoPassword ? `<button type="button" class="demo-fill-btn" data-fill-email="${escapeHtml(acc.email)}" title="Fill email &amp; demo password into Login form">Fill</button>` : ""}
+              <button type="button" class="demo-enter-btn" data-demo-login-id="${escapeHtml(acc.id)}">Enter →</button>
             </div>
-            <span class="demo-account-action">Enter →</span>
-          </button>
+          </div>
         `).join("")}
       ` : "";
 
       container.innerHTML =
+        credsBanner +
         renderGroup("Participating School Library (50 Copies)", schoolAdmins) +
         renderGroup("Community Members (5 Fictional Accounts)", members) +
         renderGroup("School Students (Managed Accounts)", students);
+
+      container.querySelector("#copy-demo-password-btn")?.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(demoPassword);
+          toast("Demo test password copied.", "success");
+        } catch {
+          toast(`Demo password: ${demoPassword}`, "info");
+        }
+      });
+
+      container.querySelectorAll("[data-fill-email]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const emailInput = document.getElementById("login-email");
+          const passInput = document.getElementById("login-password");
+          if (emailInput) emailInput.value = btn.dataset.fillEmail || "";
+          if (passInput) passInput.value = demoPassword;
+          switchAuthTab("login");
+          setAuthMessage("Demo test credentials filled. Click Sign in to test manual login.", "success");
+        });
+      });
 
       container.querySelectorAll("[data-demo-login-id]").forEach(btn => {
         btn.addEventListener("click", async () => {
@@ -2268,15 +2340,29 @@
       try {
         const data = await api("/api/auth/demo-accounts");
         const list = data.demoAccounts || [];
+        const demoPassword = data.demoPassword || "";
+        const demoNote = data.demoNote || "For demonstration only — fictional test credentials.";
+
+        const credsHtml = demoPassword ? `
+          <div class="demo-creds-box" style="margin-bottom:12px;">
+            <div class="demo-creds-head">
+              <span class="demo-creds-badge">Demo-Only Test Password</span>
+              <code class="demo-password-code">${escapeHtml(demoPassword)}</code>
+            </div>
+            <p class="demo-creds-disclaimer">${escapeHtml(demoNote)}</p>
+          </div>
+        ` : "";
+
         const renderGroup = (title, items) => items.length ? `
           <div class="demo-group-label">${title}</div>
           ${items.map(acc => `
             <button type="button" class="demo-account-btn" data-quick-demo-id="${escapeHtml(acc.id)}">
-              <div style="display:flex;align-items:center;gap:10px;">
-                <span class="author-avatar ${avatarTone(acc.name)}" style="width:34px;height:34px;font-size:12px;">${initials(acc.name)}</span>
-                <div>
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <span class="author-avatar ${avatarTone(acc.name)}" style="width:34px;height:34px;font-size:12px;flex-shrink:0;">${initials(acc.name)}</span>
+                <div style="min-width:0;">
                   <strong>${escapeHtml(acc.name)}${state.user?.id === acc.id ? " (Current)" : ""}</strong>
                   <span>${escapeHtml(acc.label)}</span>
+                  <code class="demo-email-chip">${escapeHtml(acc.email)}</code>
                 </div>
               </div>
               <span class="demo-account-action">${state.user?.id === acc.id ? "Active" : "Switch →"}</span>
@@ -2285,7 +2371,8 @@
         ` : "";
 
         openModal("Switch Demonstration Account", `
-          <p class="muted-text" style="margin-bottom:12px;">Jump instantly between the School Librarian, 5 Community Members, and Student accounts without signing out.</p>
+          <p class="muted-text" style="margin-bottom:10px;">Jump instantly between the School Librarian, 5 Community Members, and Student accounts without signing out.</p>
+          ${credsHtml}
           <div class="demo-account-list">
             ${renderGroup("School Librarian (50 Copies)", list.filter(a => a.role === "school_admin"))}
             ${renderGroup("Community Members", list.filter(a => a.role === "member"))}

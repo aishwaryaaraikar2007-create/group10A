@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261212">
 </head>
 <body>
   <!-- AUTH / WELCOME SHELL -->
@@ -105,8 +105,23 @@
               <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
             </div>
             <button type="submit" class="btn btn-primary btn-full">Sign in</button>
+            <div id="login-demo-hint" class="demo-login-hint">
+              <div class="demo-creds-head">
+                <span class="demo-creds-badge">Demo Test Login</span>
+                <button type="button" class="inline-link" data-auth-switch="demo">All Demo Emails →</button>
+              </div>
+              <div class="demo-creds-line">
+                <span>Demo password (all sample accounts):</span>
+                <code>OpenShelfDemo#2026</code>
+              </div>
+              <div class="demo-creds-line">
+                <span>Example email:</span>
+                <code>meera.librarian@greenvalley-demo.example</code>
+              </div>
+              <p class="demo-creds-disclaimer">For demonstration only — never used for real accounts or Platform Admin.</p>
+            </div>
             <p class="auth-hint-line">
-              Presenting the project? <button type="button" class="inline-link" data-auth-switch="demo">Enter with one-click Demo Accounts</button>
+              Presenting the project? <button type="button" class="inline-link" data-auth-switch="demo">View all Demo Accounts &amp; Credentials</button>
             </p>
           </form>
 
@@ -433,7 +448,7 @@
 
       <!-- Demo Mode Indicator Banner (shown only when signed into a fictional isDemo account) -->
       <div id="demo-mode-strip" class="demo-mode-strip hidden">
-        <span><strong>Demo Mode</strong> · Viewing fictional school &amp; community sample records.</span>
+        <span><strong>Demo Mode</strong> · Viewing fictional school &amp; community sample records · Test password: <code>OpenShelfDemo#2026</code></span>
         <div class="demo-strip-actions">
           <button type="button" id="quick-switch-demo-btn" class="btn btn-secondary btn-sm">Switch Demo Role</button>
           <button type="button" id="switch-demo-btn" class="inline-link">Exit to Sign in</button>
@@ -476,10 +491,10 @@
   <!-- TOAST -->
   <div id="toast-region" class="toast-region" aria-live="polite"></div>
 
-  <script src="js/api.js"></script>
-  <script src="js/charts.js"></script>
-  <script src="js/schoolViews.js"></script>
-  <script src="js/adminViews.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/api.js?v=20261212"></script>
+  <script src="js/charts.js?v=20261212"></script>
+  <script src="js/schoolViews.js?v=20261212"></script>
+  <script src="js/adminViews.js?v=20261212"></script>
+  <script src="js/app.js?v=20261212"></script>
 </body>
 </html>
