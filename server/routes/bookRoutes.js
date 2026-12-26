@@ -22,7 +22,6 @@ const COVER_TONES = ["cobalt", "sky", "indigo", "teal", "amber", "slate", "emera
 function canManageBook(user, book) {
   if (!user || !book) return false;
   if (user.role === "admin") return true;
-  if (book.sourceType === "school" && user.role === "school_admin" && book.schoolId === user.schoolId) return true;
   if (book.sourceType === "community" && book.ownerId === user.id) return true;
   return false;
 }
@@ -30,7 +29,6 @@ function canManageBook(user, book) {
 function canManageCopy(user, copy) {
   if (!user || !copy) return false;
   if (user.role === "admin") return true;
-  if (copy.ownerType === "school" && user.role === "school_admin" && copy.schoolId === user.schoolId) return true;
   if (copy.ownerType === "community" && copy.ownerId === user.id) return true;
   return false;
 }
@@ -63,8 +61,10 @@ router.get("/books", requireLogin, (req, res) => {
   if (mine) {
     enriched = enriched.filter(b => b.copies.some(c => c.ownerType === "community" && c.ownerId === req.user.id));
   }
-  if (source === "school" || source === "community") {
-    enriched = enriched.filter(b => b.sourceType === source);
+  if (source === "school" || source === "public_library" || source === "library") {
+    enriched = enriched.filter(b => b.sourceType === "school");
+  } else if (source === "community") {
+    enriched = enriched.filter(b => b.sourceType === "community");
   }
   if (schoolId) {
     enriched = enriched.filter(b => b.schoolId === schoolId);
@@ -134,8 +134,10 @@ router.get("/copies", requireLogin, (req, res) => {
   if (mine) {
     list = list.filter(c => c.ownerType === "community" && c.ownerId === req.user.id);
   }
-  if (ownerType === "school" || ownerType === "community") {
-    list = list.filter(c => c.ownerType === ownerType);
+  if (ownerType === "school" || ownerType === "public_library" || ownerType === "library") {
+    list = list.filter(c => c.ownerType === "school");
+  } else if (ownerType === "community") {
+    list = list.filter(c => c.ownerType === "community");
   }
   if (schoolId) {
     list = list.filter(c => c.schoolId === schoolId);
@@ -234,8 +236,8 @@ router.post("/books", requireLogin, async (req, res) => {
     return res.status(400).json({ error: "ISBN must be a valid 10- or 13-digit number." });
   }
 
-  const isSchoolBook = (requestedSource === "school") && (req.user.role === "school_admin" || req.user.role === "admin");
-  const copyCount = isSchoolBook ? Math.min(10, Math.max(1, Number(req.body.copyCount) || 1)) : 1;
+  const isLibraryBook = (requestedSource === "school" || requestedSource === "public_library") && req.user.role === "admin";
+  const copyCount = isLibraryBook ? Math.min(10, Math.max(1, Number(req.body.copyCount) || 1)) : 1;
 
   const result = await withWriteLock(() => {
     const schools = readCollection("schools");
@@ -244,13 +246,11 @@ router.post("/books", requireLogin, async (req, res) => {
     const users = readCollection("users");
 
     let targetSchool = null;
-    if (isSchoolBook) {
-      const targetSchoolId = req.user.role === "school_admin"
-        ? req.user.schoolId
-        : clean(req.body.schoolId, 80) || schools[0]?.id;
+    if (isLibraryBook) {
+      const targetSchoolId = clean(req.body.schoolId || req.body.libraryId, 80) || schools[0]?.id;
       targetSchool = schools.find(s => s.id === targetSchoolId);
       if (!targetSchool) {
-        return { status: 400, error: "Select a valid participating school library." };
+        return { status: 400, error: "Select a valid public library." };
       }
     }
 
@@ -262,8 +262,8 @@ router.post("/books", requireLogin, async (req, res) => {
 
     const book = {
       id: bookId,
-      ownerId: isSchoolBook ? (targetSchool.adminUserId || req.user.id) : req.user.id,
-      schoolId: isSchoolBook ? targetSchool.id : null,
+      ownerId: isLibraryBook ? (targetSchool.adminUserId || req.user.id) : req.user.id,
+      schoolId: isLibraryBook ? targetSchool.id : null,
       title,
       author,
       category,
@@ -272,7 +272,7 @@ router.post("/books", requireLogin, async (req, res) => {
       publishedYear: Number.isFinite(publishedYear) && publishedYear > 1400 && publishedYear <= 2100 ? publishedYear : null,
       pages: Number.isFinite(pages) && pages > 0 && pages < 10000 ? pages : null,
       coverTone,
-      sourceType: isSchoolBook ? "school" : "community",
+      sourceType: isLibraryBook ? "school" : "community",
       isDemo: false,
       createdAt: now,
       updatedAt: now
@@ -286,7 +286,7 @@ router.post("/books", requireLogin, async (req, res) => {
 
     const createdCopies = [];
     for (let i = 0; i < copyCount; i++) {
-      const prefix = isSchoolBook ? "SCH" : "COM";
+      const prefix = isLibraryBook ? "LIB" : "COM";
       const customCode = i === 0 ? clean(req.body.copyCode, 40) : "";
       const copyCode = customCode || `${generateCopyCode(prefix)}-C${i + 1}`;
       const copy = {
@@ -296,14 +296,14 @@ router.post("/books", requireLogin, async (req, res) => {
         ownerType: book.sourceType,
         ownerId: book.ownerId,
         schoolId: book.schoolId,
-        holdingLibrary: isSchoolBook
-          ? `${targetSchool.libraryName}, ${targetSchool.name}`
+        holdingLibrary: isLibraryBook
+          ? targetSchool.name
           : formatGeneralLocation(city, locality),
-        shelfLocation: isSchoolBook ? (shelfLocation || "General Shelf") : "",
-        city: isSchoolBook ? targetSchool.city : city,
-        locality: isSchoolBook ? targetSchool.locality : locality,
-        preferredHandoverLocation: isSchoolBook
-          ? `${targetSchool.libraryName} Circulation Desk`
+        shelfLocation: isLibraryBook ? (shelfLocation || "General Shelf") : "",
+        city: isLibraryBook ? targetSchool.city : city,
+        locality: isLibraryBook ? targetSchool.locality : locality,
+        preferredHandoverLocation: isLibraryBook
+          ? `${targetSchool.name} Counter`
           : preferredHandoverLocation,
         condition,
         sharingOptions,
@@ -328,10 +328,10 @@ router.post("/books", requireLogin, async (req, res) => {
     logActivity({
       actor: req.user,
       action: "book.added",
-      entityType: isSchoolBook ? "school" : "book",
+      entityType: isLibraryBook ? "library" : "book",
       entityId: book.id,
-      summary: isSchoolBook
-        ? `${req.user.name} catalogued "${book.title}" (${copyCount} physical ${copyCount === 1 ? "copy" : "copies"}) in ${targetSchool.libraryName}.`
+      summary: isLibraryBook
+        ? `${req.user.name} added "${book.title}" (${copyCount} ${copyCount === 1 ? "copy" : "copies"}) to ${targetSchool.name}.`
         : `${req.user.name} listed "${book.title}" in ${formatGeneralLocation(city, locality)} (${sharingOptions.join(", ")}).`
     });
 
@@ -365,12 +365,12 @@ router.post("/books/:id/copies", requireSchoolAdminOrAdmin, async (req, res) => 
       return { status: 403, error: "You do not have permission to add copies to this book." };
     }
     if (book.sourceType !== "school") {
-      return { status: 400, error: "Additional physical copies can only be attached to school library titles." };
+      return { status: 400, error: "Additional physical copies can only be attached to public library titles." };
     }
 
     const school = schools.find(s => s.id === book.schoolId);
     const existingForBook = copies.filter(c => c.bookId === book.id);
-    const copyCode = requestedCode || `${generateCopyCode("SCH")}-C${existingForBook.length + 1}`;
+    const copyCode = requestedCode || `${generateCopyCode("LIB")}-C${existingForBook.length + 1}`;
     if (copies.some(c => c.copyCode.toLowerCase() === copyCode.toLowerCase())) {
       return { status: 409, error: "A physical copy with this Copy ID already exists." };
     }
@@ -383,11 +383,11 @@ router.post("/books/:id/copies", requireSchoolAdminOrAdmin, async (req, res) => 
       ownerType: "school",
       ownerId: school?.adminUserId || req.user.id,
       schoolId: book.schoolId,
-      holdingLibrary: school ? `${school.libraryName}, ${school.name}` : "School Library",
+      holdingLibrary: school ? school.name : "Public Library",
       shelfLocation: shelfLocation || existingForBook[0]?.shelfLocation || "General Shelf",
-      city: school?.city || "",
+      city: school?.city || "Shivamogga",
       locality: school?.locality || "",
-      preferredHandoverLocation: school ? `${school.libraryName} Circulation Desk` : "School Library Desk",
+      preferredHandoverLocation: school ? `${school.name} Counter` : "Public Library Counter",
       condition,
       sharingOptions: ["borrow"],
       exchangeable: false,
@@ -407,7 +407,7 @@ router.post("/books/:id/copies", requireSchoolAdminOrAdmin, async (req, res) => 
     logActivity({
       actor: req.user,
       action: "copy.added",
-      entityType: "school",
+      entityType: "library",
       entityId: copy.id,
       summary: `${req.user.name} registered physical copy ${copy.copyCode} of "${book.title}" (${copy.shelfLocation}).`
     });

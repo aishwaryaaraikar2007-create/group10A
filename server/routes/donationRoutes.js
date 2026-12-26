@@ -1,6 +1,6 @@
 const express = require("express");
 const { readCollection, writeCollection, withWriteLock } = require("../dataStore");
-const { requireLogin, requireSchoolAdminOrAdmin } = require("../middleware/auth");
+const { requireLogin, requireAdmin } = require("../middleware/auth");
 const {
   BOOK_CONDITIONS,
   makeId,
@@ -10,8 +10,7 @@ const {
   formatGeneralLocation,
   logActivity,
   createNotification,
-  notifyAdmins,
-  notifySchoolAdmins
+  notifyAdmins
 } = require("../utils/helpers");
 
 const router = express.Router();
@@ -26,7 +25,7 @@ function enrichDonation(d, usersMap, schoolsMap) {
     donorLocation: donor ? formatGeneralLocation(donor.city, donor.locality) : "",
     reviewerName: reviewer?.name || null,
     schoolName: school?.name || "",
-    libraryName: school?.libraryName || d.holdingLibrary || "OpenShelf Community Collection"
+    libraryName: school?.name || d.holdingLibrary || "OpenShelf Community Collection"
   };
 }
 
@@ -38,14 +37,9 @@ router.get("/donations", requireLogin, (req, res) => {
   const schoolsMap = new Map(schools.map(s => [s.id, s]));
 
   const statusFilter = clean(req.query.status, 30);
-  let list = donations;
-  if (req.user.role === "admin") {
-    list = donations;
-  } else if (req.user.role === "school_admin") {
-    list = donations.filter(d => d.schoolId === req.user.schoolId || d.donorId === req.user.id);
-  } else {
-    list = donations.filter(d => d.donorId === req.user.id);
-  }
+  let list = req.user.role === "admin"
+    ? donations
+    : donations.filter(d => d.donorId === req.user.id);
 
   if (statusFilter) {
     list = list.filter(d => d.status === statusFilter);
@@ -93,7 +87,7 @@ router.post("/donations", requireLogin, async (req, res) => {
       targetCollection: targetSchool ? "school" : "community",
       schoolId: targetSchool ? targetSchool.id : null,
       holdingLibrary: targetSchool
-        ? `${targetSchool.libraryName}, ${targetSchool.name}`
+        ? targetSchool.name
         : formatGeneralLocation(req.user.city, req.user.locality),
       shelfLocation: "",
       custodyConfirmed: false,
@@ -120,18 +114,10 @@ router.post("/donations", requireLogin, async (req, res) => {
       summary: `${req.user.name} submitted "${donation.title}" for donation to ${donation.holdingLibrary}.`
     });
 
-    if (targetSchool) {
-      notifySchoolAdmins(targetSchool.id, {
-        type: "info",
-        title: "New Book Donation Submitted",
-        message: `${req.user.name} offered "${donation.title}" (${donation.condition}) for ${targetSchool.libraryName}.`,
-        linkView: "school-desk"
-      });
-    }
     notifyAdmins({
       type: "info",
       title: "New Book Donation Submitted",
-      message: `${req.user.name} submitted "${donation.title}" (${donation.condition}) for review.`,
+      message: `${req.user.name} submitted "${donation.title}" (${donation.condition}) for ${donation.holdingLibrary}.`,
       linkView: "admin-donations"
     });
 
@@ -141,8 +127,8 @@ router.post("/donations", requireLogin, async (req, res) => {
   res.status(201).json(result);
 });
 
-// Review donation: approve, reject, add_to_catalogue, or approve_and_add (with physical custody & shelf/location confirmation)
-router.patch("/donations/:id/review", requireSchoolAdminOrAdmin, async (req, res) => {
+// Admin reviews donation: approve, reject, add_to_catalogue, or approve_and_add
+router.patch("/donations/:id/review", requireAdmin, async (req, res) => {
   const action = clean(req.body.action, 30);
   const reviewNotes = clean(req.body.reviewNotes, 300);
   const shelfLocation = clean(req.body.shelfLocation, 80);
@@ -161,10 +147,6 @@ router.patch("/donations/:id/review", requireSchoolAdminOrAdmin, async (req, res
 
     const donation = donations.find(d => d.id === req.params.id);
     if (!donation) return { status: 404, error: "Donation record not found." };
-
-    if (req.user.role === "school_admin" && donation.schoolId !== req.user.schoolId) {
-      return { status: 403, error: "School librarians can only review donations directed to their school library." };
-    }
 
     const now = new Date().toISOString();
     let createdBook = null;
@@ -273,7 +255,7 @@ router.patch("/donations/:id/review", requireSchoolAdminOrAdmin, async (req, res
     }
 
     const existingCopiesForBook = copies.filter(c => c.bookId === book.id).length;
-    const copyCode = `${generateCopyCode(isSchoolTarget ? "DON-SCH" : "DON-COM")}-C${existingCopiesForBook + 1}`;
+    const copyCode = `${generateCopyCode(isSchoolTarget ? "DON-LIB" : "DON-COM")}-C${existingCopiesForBook + 1}`;
     createdCopy = {
       id: makeId(),
       copyCode,
@@ -282,13 +264,13 @@ router.patch("/donations/:id/review", requireSchoolAdminOrAdmin, async (req, res
       ownerId: isSchoolTarget ? (school.adminUserId || req.user.id) : donation.donorId,
       schoolId: isSchoolTarget ? school.id : null,
       holdingLibrary: isSchoolTarget
-        ? `${school.libraryName}, ${school.name}`
+        ? school.name
         : formatGeneralLocation(donor?.city, donor?.locality),
       shelfLocation: isSchoolTarget ? (shelfLocation || "Donated Shelf · Section A") : "",
-      city: isSchoolTarget ? school.city : (donor?.city || ""),
+      city: isSchoolTarget ? school.city : (donor?.city || "Shivamogga"),
       locality: isSchoolTarget ? school.locality : (donor?.locality || ""),
       preferredHandoverLocation: isSchoolTarget
-        ? `${school.libraryName} Circulation Desk`
+        ? `${school.name} Counter`
         : (donor?.preferredHandoverLocation || "Community Handover Spot"),
       condition: donation.condition || "Good",
       sharingOptions: isSchoolTarget ? ["borrow"] : ["borrow", "donate"],

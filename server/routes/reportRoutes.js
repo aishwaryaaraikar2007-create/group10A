@@ -1,7 +1,7 @@
 const express = require("express");
 const { readCollection, writeCollection, withWriteLock } = require("../dataStore");
-const { requireLogin, requireAdmin, requireSchoolAdminOrAdmin } = require("../middleware/auth");
-const { clean, isBorrowingOverdue, getDaysOverdue } = require("../utils/helpers");
+const { requireLogin, requireAdmin } = require("../middleware/auth");
+const { clean, isBorrowingOverdue, getDaysOverdue, ageGroupLabel, paymentMethodLabel } = require("../utils/helpers");
 
 const router = express.Router();
 
@@ -27,15 +27,11 @@ router.patch("/notifications/read-all", requireLogin, async (req, res) => {
   res.json({ message: "All notifications marked as read." });
 });
 
-router.get("/activity", requireSchoolAdminOrAdmin, (req, res) => {
+router.get("/activity", requireAdmin, (req, res) => {
   const logs = readCollection("activityLogs");
   const entityType = clean(req.query.entityType, 30);
   const limit = Math.min(200, Math.max(10, Number(req.query.limit) || 100));
-  let filtered = logs;
-  if (req.user.role === "school_admin") {
-    filtered = filtered.filter(l => l.actorId === req.user.id || l.entityType === "school" || l.entityType === "donation" || l.entityType === "borrowing");
-  }
-  if (entityType) filtered = filtered.filter(l => l.entityType === entityType);
+  const filtered = entityType ? logs.filter(l => l.entityType === entityType) : logs;
   res.json({ logs: filtered.slice(0, limit) });
 });
 
@@ -85,7 +81,7 @@ router.get("/reports/:type", requireAdmin, (req, res) => {
       id: br.id,
       copyCode: br.copyCode || "",
       bookTitle: booksMap.get(br.bookId)?.title || br.bookTitle,
-      source: br.sourceType === "school" ? "School Library" : "Community",
+      source: br.sourceType === "school" ? "Public Library" : "Community",
       borrowerName: usersMap.get(br.borrowerId)?.name || br.borrowerName || "Member",
       ownerName: usersMap.get(br.ownerId)?.name || "Library",
       status: br.status,
@@ -163,7 +159,7 @@ router.get("/reports/:type", requireAdmin, (req, res) => {
         bookTitle: book?.title || "Book",
         author: book?.author || "",
         category: book?.category || "",
-        source: c.ownerType === "school" ? "School Library" : "Community",
+        source: c.ownerType === "school" ? "Public Library" : "Community",
         holdingLibrary: c.holdingLibrary || "",
         shelfLocation: c.shelfLocation || "Community Handover",
         condition: c.condition,
@@ -176,8 +172,35 @@ router.get("/reports/:type", requireAdmin, (req, res) => {
       summary: {
         totalCopies: rows.length,
         availableCopies: copies.filter(c => c.status === "available").length,
-        schoolCopies: copies.filter(c => c.ownerType === "school").length,
+        libraryCopies: copies.filter(c => c.ownerType === "school").length,
         communityCopies: copies.filter(c => c.ownerType === "community").length
+      },
+      rows
+    });
+  }
+
+  if (type === "memberships") {
+    const memberships = readCollection("memberships");
+    const rows = memberships.map(m => ({
+      demoReference: m.demoReference,
+      memberName: m.memberName,
+      libraryName: m.libraryName,
+      ageGroup: ageGroupLabel(m.ageGroup),
+      guardianVerified: m.ageGroup === "school_student" ? (m.guardianVerified ? "Yes" : "Pending") : "N/A",
+      feeLabel: "Fee as per library rules.",
+      paymentMethod: paymentMethodLabel(m.paymentMethod),
+      paymentLabel: "DEMO PAYMENT",
+      verificationStatus: m.verificationStatus,
+      membershipStatus: m.membershipStatus,
+      submittedAt: m.createdAt
+    }));
+    return res.json({
+      title: "Library Membership (DEMO PAYMENT) Report",
+      summary: {
+        totalRecords: rows.length,
+        verifiedActive: memberships.filter(m => m.membershipStatus === "active").length,
+        pendingVerification: memberships.filter(m => m.verificationStatus === "pending_verification").length,
+        rejected: memberships.filter(m => m.verificationStatus === "rejected").length
       },
       rows
     });

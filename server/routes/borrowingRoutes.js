@@ -11,8 +11,7 @@ const {
   formatGeneralLocation,
   logActivity,
   createNotification,
-  notifyAdmins,
-  notifySchoolAdmins
+  notifyAdmins
 } = require("../utils/helpers");
 
 const router = express.Router();
@@ -20,7 +19,6 @@ const router = express.Router();
 function canApproveOrConfirmBorrowing(user, br) {
   if (!user || !br) return false;
   if (user.role === "admin") return true;
-  if (br.sourceType === "school" && user.role === "school_admin" && br.schoolId === user.schoolId) return true;
   if (br.sourceType === "community" && br.ownerId === user.id) return true;
   return false;
 }
@@ -44,9 +42,9 @@ function enrichBorrowing(br, booksMap, copiesMap, usersMap, schoolsMap, viewer, 
     ...br,
     copyCode: br.copyCode || copy?.copyCode || "",
     shelfLocation: copy?.shelfLocation || "",
-    holdingLibrary: copy?.holdingLibrary || (school ? school.libraryName : formatGeneralLocation(owner?.city, owner?.locality)),
+    holdingLibrary: copy?.holdingLibrary || (school ? school.name : formatGeneralLocation(owner?.city, owner?.locality)),
     generalLocation: br.sourceType === "school"
-      ? (school ? `${school.locality}, ${school.city}` : "School Campus")
+      ? (school ? `${school.locality}, ${school.city}` : "Shivamogga")
       : formatGeneralLocation(owner?.city, owner?.locality),
     preferredHandoverLocation: copy?.preferredHandoverLocation || owner?.preferredHandoverLocation || "",
     bookTitle: book?.title || br.bookTitle || "Book",
@@ -54,12 +52,12 @@ function enrichBorrowing(br, booksMap, copiesMap, usersMap, schoolsMap, viewer, 
     bookCategory: book?.category || br.bookCategory || "",
     bookIsbn: book?.isbn || "",
     copyStatus: copy?.status || "removed",
-    ownerName: br.sourceType === "school" ? (school?.libraryName || "School Library") : (owner?.name || "Community Member"),
+    ownerName: br.sourceType === "school" ? (school?.name || "Public Library") : (owner?.name || "Community Member"),
     borrowerName: borrower?.name || br.borrowerName || "Member",
     borrowerRole: borrower?.role || "member",
     borrowerLocation: borrower ? formatGeneralLocation(borrower.city, borrower.locality) : "",
-    borrowerOrganization: borrower?.organizationName || "",
-    borrowerStudentCode: borrower?.studentCode || "",
+    borrowerOrganization: "",
+    borrowerStudentCode: "",
     approvedByName: approvedBy?.name || null,
     returnConfirmedByName: returnConfirmedBy?.name || null,
     handoverInstructions: canSeeHandover ? (br.handoverInstructions || "") : "",
@@ -91,10 +89,6 @@ router.get("/borrowings", requireLogin, (req, res) => {
   let items = borrowings;
   if (req.user.role === "admin") {
     items = borrowings;
-  } else if (req.user.role === "school_admin") {
-    items = borrowings.filter(
-      br => br.schoolId === req.user.schoolId || br.borrowerId === req.user.id || br.ownerId === req.user.id
-    );
   } else {
     items = borrowings.filter(br => br.borrowerId === req.user.id || br.ownerId === req.user.id);
   }
@@ -103,8 +97,10 @@ router.get("/borrowings", requireLogin, (req, res) => {
     items = items.filter(br => br.borrowerId === req.user.id);
   } else if (scope === "incoming") {
     items = items.filter(br => canApproveOrConfirmBorrowing(req.user, br) && br.borrowerId !== req.user.id);
-  } else if (scope === "school") {
+  } else if (scope === "school" || scope === "library") {
     items = items.filter(br => br.sourceType === "school");
+  } else if (scope === "community") {
+    items = items.filter(br => br.sourceType === "community");
   }
 
   if (statusFilter) {
@@ -155,26 +151,12 @@ router.post("/borrowings", requireLogin, async (req, res) => {
       return { status: 400, error: "You cannot borrow your own listed book." };
     }
 
-    // Enforce school borrowing rules for school library copies
+    // Apply public library max loan days rule
     let effectiveDays = requestedDays;
     if (copy.ownerType === "school" && copy.schoolId) {
       const school = schools.find(s => s.id === copy.schoolId);
-      if (school?.borrowingRules) {
-        if (req.user.schoolId !== school.id && req.user.role !== "admin" && !school.borrowingRules.allowCommunityBorrowing) {
-          return { status: 403, error: `${school.name} currently restricts borrowing to registered school students.` };
-        }
+      if (school?.borrowingRules?.maxLoanDays) {
         effectiveDays = Math.min(requestedDays, school.borrowingRules.maxLoanDays || 14);
-        if (req.user.role === "student" && req.user.schoolId === school.id) {
-          const activeStudentLoans = borrowings.filter(
-            br => br.borrowerId === req.user.id && br.schoolId === school.id && (isBorrowingActive(br) || br.status === "approved")
-          ).length;
-          if (activeStudentLoans >= (school.borrowingRules.maxActiveLoansPerStudent || 3)) {
-            return {
-              status: 409,
-              error: `School rule limit reached: students may hold up to ${school.borrowingRules.maxActiveLoansPerStudent || 3} active school library loans at once.`
-            };
-          }
-        }
       }
     }
 
@@ -237,25 +219,18 @@ router.post("/borrowings", requireLogin, async (req, res) => {
       summary: `${req.user.name} requested to borrow "${book.title}" (Copy ${copy.copyCode}).`
     });
 
-    if (copy.ownerType === "school" && copy.schoolId) {
-      notifySchoolAdmins(copy.schoolId, {
-        type: "info",
-        title: "New School Borrow Request",
-        message: `${req.user.name} requested "${book.title}" (${copy.copyCode}) for ${effectiveDays} days.`,
-        linkView: "school-desk"
-      });
-    } else if (copy.ownerId) {
+    if (copy.ownerType === "community" && copy.ownerId) {
       createNotification({
         userId: copy.ownerId,
         type: "info",
         title: "Incoming Borrow Request",
         message: `${req.user.name} requested to borrow your copy of "${book.title}" (${copy.copyCode}).`,
-        linkView: "borrowing"
+        linkView: "incoming-requests"
       });
     }
     notifyAdmins({
       type: "info",
-      title: "New Borrow Request",
+      title: copy.ownerType === "school" ? "New Public Library Borrow Request" : "New Community Borrow Request",
       message: `${req.user.name} requested "${book.title}" (${copy.copyCode}).`,
       linkView: "admin-borrowing"
     });
@@ -287,7 +262,7 @@ router.patch("/borrowings/:id/approve", requireLogin, async (req, res) => {
     const br = borrowings.find(item => item.id === req.params.id);
     if (!br) return { status: 404, error: "Borrowing request not found." };
     if (!canApproveOrConfirmBorrowing(req.user, br)) {
-      return { status: 403, error: "Only the book owner, authorized school librarian, or platform administrator can approve this request." };
+      return { status: 403, error: "Only the book owner or Admin can approve this request." };
     }
 
     const copy = copies.find(c => c.id === br.copyId);
@@ -297,7 +272,7 @@ router.patch("/borrowings/:id/approve", requireLogin, async (req, res) => {
     const nowIso = now.toISOString();
 
     const defaultHandover = copy.ownerType === "school"
-      ? `Collect at ${copy.preferredHandoverLocation || "School Library Circulation Desk"} (${copy.shelfLocation || "Main Desk"}).`
+      ? `Collect at ${copy.preferredHandoverLocation || "Public Library Counter"} (${copy.shelfLocation || "Main Desk"}).`
       : `Meet at ${copy.preferredHandoverLocation || "agreed public handover location"} in ${formatGeneralLocation(copy.city, copy.locality)}.`;
 
     if (action === "approve") {
@@ -529,20 +504,13 @@ router.post("/borrowings/:id/return-request", requireLogin, async (req, res) => 
       summary: `${req.user.name} initiated return for "${br.bookTitle}" (${br.copyCode}).`
     });
 
-    if (br.sourceType === "school" && br.schoolId) {
-      notifySchoolAdmins(br.schoolId, {
-        type: "info",
-        title: "Return Awaiting Confirmation",
-        message: `${br.borrowerName} initiated return for "${br.bookTitle}" (${br.copyCode}).`,
-        linkView: "school-desk"
-      });
-    } else if (br.ownerId) {
+    if (br.sourceType === "community" && br.ownerId) {
       createNotification({
         userId: br.ownerId,
         type: "info",
         title: "Book Return Initiated",
         message: `${br.borrowerName} is ready to return "${br.bookTitle}" (${br.copyCode}). Confirm once received.`,
-        linkView: "borrowing"
+        linkView: "incoming-requests"
       });
     }
     notifyAdmins({
@@ -571,7 +539,7 @@ router.patch("/borrowings/:id/confirm-return", requireLogin, async (req, res) =>
     const br = borrowings.find(item => item.id === req.params.id);
     if (!br) return { status: 404, error: "Borrowing record not found." };
     if (!canApproveOrConfirmBorrowing(req.user, br)) {
-      return { status: 403, error: "Only the book owner, school librarian, or platform administrator can confirm this return." };
+      return { status: 403, error: "Only the book owner or Admin can confirm this return." };
     }
     if (!isBorrowingActive(br)) {
       return { status: 400, error: "This book is not currently borrowed." };

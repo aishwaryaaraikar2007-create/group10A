@@ -16,6 +16,7 @@ const borrowingRoutes = require("./server/routes/borrowingRoutes");
 const exchangeRoutes = require("./server/routes/exchangeRoutes");
 const memberRoutes = require("./server/routes/memberRoutes");
 const schoolRoutes = require("./server/routes/schoolRoutes");
+const membershipRoutes = require("./server/routes/membershipRoutes");
 const reportRoutes = require("./server/routes/reportRoutes");
 
 const app = express();
@@ -104,6 +105,7 @@ app.use("/api", borrowingRoutes);
 app.use("/api", exchangeRoutes);
 app.use("/api", memberRoutes);
 app.use("/api", schoolRoutes);
+app.use("/api", membershipRoutes);
 app.use("/api", reportRoutes);
 
 app.use("/api", (req, res) => {

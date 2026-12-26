@@ -18,21 +18,20 @@ router.get("/profile", requireLogin, (req, res) => {
   const donations = readCollection("donations");
   const borrowings = readCollection("borrowings");
   const exchanges = readCollection("exchanges");
+  const memberships = readCollection("memberships");
   const activityLogs = readCollection("activityLogs");
-  const schools = readCollection("schools");
 
   const booksMap = new Map(books.map(b => [b.id, b]));
-  const school = req.user.schoolId ? schools.find(s => s.id === req.user.schoolId) : null;
 
   const myCopies = copies.filter(c => c.ownerType === "community" && c.ownerId === req.user.id);
   const myBorrowings = borrowings.filter(br => br.borrowerId === req.user.id || br.ownerId === req.user.id);
   const myDonations = donations.filter(d => d.donorId === req.user.id);
   const myExchanges = exchanges.filter(ex => ex.requesterId === req.user.id || ex.ownerId === req.user.id);
-  const myActivity = activityLogs.filter(a => a.actorId === req.user.id).slice(0, 30);
+  const myMemberships = memberships.filter(m => m.userId === req.user.id);
+  const myActivity = activityLogs.filter(a => a.actorId === req.user.id).slice(0, 40);
 
   res.json({
     user: publicUser(req.user, true),
-    school,
     summary: {
       booksListed: myCopies.length,
       availableListed: myCopies.filter(c => c.status === "available").length,
@@ -40,13 +39,15 @@ router.get("/profile", requireLogin, (req, res) => {
       totalBorrowings: myBorrowings.length,
       donationsSubmitted: myDonations.length,
       approvedDonations: myDonations.filter(d => d.status === "approved" || d.status === "added_to_catalogue").length,
-      completedExchanges: myExchanges.filter(ex => ex.status === "completed").length
+      completedExchanges: myExchanges.filter(ex => ex.status === "completed").length,
+      membershipsSubmitted: myMemberships.length
     },
     history: {
-      borrowings: myBorrowings.slice(0, 15).map(br => ({
+      borrowings: myBorrowings.slice(0, 20).map(br => ({
         id: br.id,
         bookTitle: booksMap.get(br.bookId)?.title || br.bookTitle,
         copyCode: br.copyCode || "",
+        sourceType: br.sourceType || "community",
         role: br.borrowerId === req.user.id ? "Borrower" : "Book Owner",
         status: br.status,
         borrowedAt: br.borrowedAt,
@@ -54,8 +55,9 @@ router.get("/profile", requireLogin, (req, res) => {
         returnedAt: br.returnedAt,
         createdAt: br.createdAt
       })),
-      donations: myDonations.slice(0, 15),
-      exchanges: myExchanges.slice(0, 15),
+      donations: myDonations.slice(0, 20),
+      exchanges: myExchanges.slice(0, 20),
+      memberships: myMemberships.slice(0, 20),
       activity: myActivity
     }
   });
@@ -114,42 +116,37 @@ router.patch("/profile", requireLogin, async (req, res) => {
   res.json(result);
 });
 
-// Admin: list all members, students, school admins & platform admins
+// Admin: list all registered accounts (Admin + Community Members)
 router.get("/members", requireAdmin, (req, res) => {
   const users = readCollection("users");
   const copies = readCollection("copies");
   const borrowings = readCollection("borrowings");
   const donations = readCollection("donations");
   const exchanges = readCollection("exchanges");
-  const schools = readCollection("schools");
-  const schoolsMap = new Map(schools.map(s => [s.id, s]));
+  const memberships = readCollection("memberships");
 
   const roleFilter = clean(req.query.role, 30);
   const search = clean(req.query.search, 100).toLowerCase();
 
-  let list = users.map(u => {
-    const school = u.schoolId ? schoolsMap.get(u.schoolId) : null;
-    return {
-      ...publicUser(u, true),
-      schoolName: school?.name || u.organizationName || "",
-      stats: {
-        booksListed: copies.filter(c => c.ownerType === "community" && c.ownerId === u.id).length,
-        activeLoans: borrowings.filter(br => br.borrowerId === u.id && isBorrowingActive(br)).length,
-        donations: donations.filter(d => d.donorId === u.id).length,
-        completedExchanges: exchanges.filter(
-          ex => (ex.requesterId === u.id || ex.ownerId === u.id) && ex.status === "completed"
-        ).length
-      }
-    };
-  });
+  let list = users.map(u => ({
+    ...publicUser(u, true),
+    stats: {
+      booksListed: copies.filter(c => c.ownerType === "community" && c.ownerId === u.id).length,
+      activeLoans: borrowings.filter(br => br.borrowerId === u.id && isBorrowingActive(br)).length,
+      donations: donations.filter(d => d.donorId === u.id).length,
+      memberships: memberships.filter(m => m.userId === u.id).length,
+      completedExchanges: exchanges.filter(
+        ex => (ex.requesterId === u.id || ex.ownerId === u.id) && ex.status === "completed"
+      ).length
+    }
+  }));
 
   if (roleFilter) list = list.filter(u => u.role === roleFilter);
   if (search) {
     list = list.filter(u =>
       u.name.toLowerCase().includes(search) ||
       u.email.toLowerCase().includes(search) ||
-      (u.generalLocation || "").toLowerCase().includes(search) ||
-      (u.schoolName || "").toLowerCase().includes(search)
+      (u.generalLocation || "").toLowerCase().includes(search)
     );
   }
 

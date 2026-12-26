@@ -1,22 +1,56 @@
 [
   {
-    "id": "demo-school-gvhs",
-    "name": "Green Valley Public High School",
-    "libraryName": "Vidya Jyoti School Library",
-    "address": "42 Knowledge Park Road, Jayanagar 4th Block, Bengaluru 560011 (Fictional Demo Campus)",
-    "city": "Bengaluru",
-    "locality": "Jayanagar",
-    "contactEmail": "library@greenvalley-demo.example",
-    "contactPhone": "+91-80-5550-0142",
-    "adminUserId": "demo-user-school-admin",
+    "id": "demo-lib-shivamogga-central",
+    "name": "Shivamogga Central Library",
+    "libraryName": "Shivamogga Central Library",
+    "address": "B.H. Road, Near District Office Area, Shivamogga, Karnataka (Demo Entry)",
+    "city": "Shivamogga",
+    "locality": "B.H. Road",
+    "contactEmail": "central-demo@openshelf.demo",
+    "contactPhone": "Demo Contact Only",
+    "timings": "Tue–Sun, 8:30 AM – 7:30 PM (Sample)",
+    "membershipFeeNote": "Fee as per library rules.",
+    "supportedPaymentMethods": [
+      "seva_sindhu",
+      "library_counter"
+    ],
+    "adminUserId": "demo-admin",
+    "description": "Sample public library record demonstrating borrowing requests, availability tracking, and membership records. Not an official partner listing.",
     "borrowingRules": {
       "maxLoanDays": 14,
       "maxActiveLoansPerStudent": 3,
       "allowCommunityBorrowing": true,
-      "lateNote": "Students return books to the Vidya Jyoti circulation desk within 14 days; renewals available before due date."
+      "lateNote": "Return books to the library counter on or before the due date."
     },
     "isDemo": true,
-    "createdAt": "2026-10-13T20:51:46.037Z",
-    "updatedAt": "2026-12-10T20:51:46.038Z"
+    "createdAt": "2026-11-11T16:28:58.333Z",
+    "updatedAt": "2026-12-24T16:28:58.333Z"
+  },
+  {
+    "id": "demo-lib-p-lankesh",
+    "name": "P. Lankesh Memorial Library",
+    "libraryName": "P. Lankesh Memorial Library",
+    "address": "Kuvempu Nagar Main Road, Shivamogga, Karnataka (Demo Entry)",
+    "city": "Shivamogga",
+    "locality": "Kuvempu Nagar",
+    "contactEmail": "lankesh-demo@openshelf.demo",
+    "contactPhone": "Demo Contact Only",
+    "timings": "Tue–Sun, 9:00 AM – 7:00 PM (Sample)",
+    "membershipFeeNote": "Fee as per library rules.",
+    "supportedPaymentMethods": [
+      "seva_sindhu",
+      "library_counter"
+    ],
+    "adminUserId": "demo-admin",
+    "description": "Sample public library record showcasing Kannada literature, essays, history, and general reference books. Demonstration data only.",
+    "borrowingRules": {
+      "maxLoanDays": 14,
+      "maxActiveLoansPerStudent": 3,
+      "allowCommunityBorrowing": true,
+      "lateNote": "Return books to the library counter on or before the due date."
+    },
+    "isDemo": true,
+    "createdAt": "2026-11-14T16:28:58.334Z",
+    "updatedAt": "2026-12-25T16:28:58.334Z"
   }
 ]

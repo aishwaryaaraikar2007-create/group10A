@@ -2,16 +2,18 @@ const crypto = require("crypto");
 const { readCollection, writeCollection } = require("../dataStore");
 
 const BOOK_CONDITIONS = ["New", "Like New", "Good", "Fair"];
-const MEMBERSHIP_TYPES = ["individual", "school"];
-const USER_ROLES = ["member", "student", "school_admin", "admin"];
+const USER_ROLES = ["admin", "member"];
 const SHARING_OPTIONS = ["borrow", "exchange", "donate"];
+const AGE_GROUPS = ["school_student", "college_student", "adult"];
+const PAYMENT_METHODS = ["seva_sindhu", "library_counter"];
 const CATEGORIES = [
   "Fiction",
   "Science & Technology",
   "Biography",
   "History",
   "Self-Development",
-  "Education & Reference"
+  "Education & Reference",
+  "Kannada Literature"
 ];
 
 function makeId() {
@@ -41,7 +43,7 @@ function normalizeSharingOptions(input, ownerType = "community") {
 
 function formatGeneralLocation(city, locality) {
   const parts = [locality, city].map(s => (s || "").trim()).filter(Boolean);
-  return parts.length ? parts.join(", ") : "Local Community";
+  return parts.length ? parts.join(", ") : "Shivamogga";
 }
 
 function publicUser(user, includePrivate = false) {
@@ -50,18 +52,14 @@ function publicUser(user, includePrivate = false) {
     id: user.id,
     name: user.name,
     email: user.email,
-    role: user.role || "member",
-    membershipType: user.membershipType || "individual",
-    organizationName: user.organizationName || "",
-    schoolId: user.schoolId || null,
-    studentCode: user.studentCode || "",
-    grade: user.grade || "",
+    role: user.role === "admin" ? "admin" : "member",
     city: user.city || "",
     locality: user.locality || "",
     generalLocation: formatGeneralLocation(user.city, user.locality),
     preferredHandoverLocation: user.preferredHandoverLocation || "",
     bio: user.bio || "",
-    status: user.status || "active",
+    status: user.status === "suspended" ? "suspended" : "active",
+    demoLabel: user.demoLabel || "",
     isDemo: Boolean(user.isDemo),
     createdAt: user.createdAt
   };
@@ -104,12 +102,12 @@ function logActivity({ actor, action, entityType, entityId = null, summary, meta
     createdAt: createdAt || new Date().toISOString()
   };
   logs.unshift(entry);
-  if (logs.length > 1500) logs.length = 1500;
+  if (logs.length > 1000) logs.length = 1000;
   writeCollection("activityLogs", logs);
   return entry;
 }
 
-function createNotification({ userId, type = "info", title, message, linkView = "dashboard", isDemo = false }) {
+function createNotification({ userId, type = "info", title, message, linkView = "member-dashboard", isDemo = false }) {
   if (!userId) return null;
   const notifications = readCollection("notifications");
   const item = {
@@ -124,7 +122,7 @@ function createNotification({ userId, type = "info", title, message, linkView = 
     createdAt: new Date().toISOString()
   };
   notifications.unshift(item);
-  if (notifications.length > 1500) notifications.length = 1500;
+  if (notifications.length > 1000) notifications.length = 1000;
   writeCollection("notifications", notifications);
   return item;
 }
@@ -137,32 +135,32 @@ function notifyAdmins({ type = "info", title, message, linkView = "admin-dashboa
   });
 }
 
-function notifySchoolAdmins(schoolId, { type = "info", title, message, linkView = "school-dashboard" }) {
-  if (!schoolId) return;
-  const users = readCollection("users");
-  const schoolAdmins = users.filter(
-    u => u.role === "school_admin" && u.schoolId === schoolId && u.status !== "suspended"
-  );
-  schoolAdmins.forEach(sa => {
-    createNotification({ userId: sa.id, type, title, message, linkView });
-  });
-}
-
 function generateCopyCode(prefix = "OS") {
   const random = Math.floor(1000 + Math.random() * 9000);
   return `${prefix}-${random}`;
+}
+
+function ageGroupLabel(ageGroup) {
+  if (ageGroup === "school_student") return "School Student";
+  if (ageGroup === "college_student") return "College Student";
+  return "Adult";
+}
+
+function paymentMethodLabel(method) {
+  if (method === "seva_sindhu") return "Seva Sindhu Online (where supported)";
+  return "In-person at Library Counter";
 }
 
 function enrichCopy(copy, book, usersMap, schoolsMap, borrowingsMap) {
   const owner = copy.ownerId ? usersMap.get(copy.ownerId) : null;
   const holder = copy.currentHolderId ? usersMap.get(copy.currentHolderId) : null;
   const donor = copy.donatedById ? usersMap.get(copy.donatedById) : null;
-  const school = copy.schoolId ? schoolsMap.get(copy.schoolId) : null;
+  const library = copy.schoolId ? schoolsMap.get(copy.schoolId) : null;
   const activeBorrowing = copy.activeBorrowingId ? borrowingsMap.get(copy.activeBorrowingId) : null;
 
-  const isSchool = copy.ownerType === "school";
-  const generalLocation = isSchool
-    ? (school ? `${school.locality}, ${school.city}` : "School Campus")
+  const isLibrary = copy.ownerType === "school";
+  const generalLocation = isLibrary
+    ? (library ? `${library.locality}, ${library.city}` : "Shivamogga")
     : formatGeneralLocation(copy.city || owner?.city, copy.locality || owner?.locality);
 
   return {
@@ -173,16 +171,16 @@ function enrichCopy(copy, book, usersMap, schoolsMap, borrowingsMap) {
     bookIsbn: book?.isbn || "",
     bookDescription: book?.description || "",
     bookCoverTone: book?.coverTone || "",
-    ownerName: isSchool
-      ? (school?.libraryName || school?.name || "School Library")
+    ownerName: isLibrary
+      ? (library?.name || "Public Library")
       : (owner?.name || "Community Member"),
-    schoolName: school?.name || "",
-    libraryName: school?.libraryName || "",
+    libraryName: library?.name || "",
+    schoolName: library?.name || "",
     generalLocation,
-    preferredHandoverLocation: isSchool
-      ? (school ? `${school.libraryName} Circulation Desk` : "School Library Desk")
-      : (copy.preferredHandoverLocation || owner?.preferredHandoverLocation || "Public location agreed after approval"),
-    currentHolderName: holder?.name || (isSchool ? (school?.libraryName || "School Library") : (owner?.name || "Owner")),
+    preferredHandoverLocation: isLibrary
+      ? (library ? `${library.name} Counter` : "Public Library Counter")
+      : (copy.preferredHandoverLocation || owner?.preferredHandoverLocation || "Public handover spot agreed after acceptance"),
+    currentHolderName: holder?.name || (isLibrary ? (library?.name || "Public Library") : (owner?.name || "Owner")),
     donatedByName: donor?.name || null,
     dueDate: activeBorrowing && isBorrowingActive(activeBorrowing) ? activeBorrowing.dueDate : null,
     borrowedAt: activeBorrowing && isBorrowingActive(activeBorrowing) ? activeBorrowing.borrowedAt : null,
@@ -201,7 +199,7 @@ function enrichBookWithCopies(book, allCopies, usersMap, schoolsMap, borrowingsM
   const borrowedCopies = bookCopies.filter(c => c.status === "borrowed").length;
   const exchangePendingCopies = bookCopies.filter(c => c.status === "exchange_pending").length;
   const primaryCopy = bookCopies.find(c => c.status === "available") || bookCopies[0] || null;
-  const school = book.schoolId ? schoolsMap.get(book.schoolId) : null;
+  const library = book.schoolId ? schoolsMap.get(book.schoolId) : null;
   const owner = book.ownerId ? usersMap.get(book.ownerId) : null;
 
   const allSharingOptions = Array.from(
@@ -227,13 +225,13 @@ function enrichBookWithCopies(book, allCopies, usersMap, schoolsMap, borrowingsM
     exchangeable: bookCopies.some(c => c.exchangeable && c.ownerType === "community"),
     condition: primaryCopy?.condition || "Good",
     shelfLocation: primaryCopy?.shelfLocation || "",
-    holdingLibrary: primaryCopy?.holdingLibrary || (school ? school.libraryName : formatGeneralLocation(owner?.city, owner?.locality)),
-    generalLocation: primaryCopy?.generalLocation || (school ? `${school.locality}, ${school.city}` : formatGeneralLocation(owner?.city, owner?.locality)),
+    holdingLibrary: primaryCopy?.holdingLibrary || (library ? library.name : formatGeneralLocation(owner?.city, owner?.locality)),
+    generalLocation: primaryCopy?.generalLocation || (library ? `${library.locality}, ${library.city}` : formatGeneralLocation(owner?.city, owner?.locality)),
     preferredHandoverLocation: primaryCopy?.preferredHandoverLocation || "",
-    schoolName: school?.name || "",
-    libraryName: school?.libraryName || "",
+    libraryName: library?.name || "",
+    schoolName: library?.name || "",
     ownerName: book.sourceType === "school"
-      ? (school?.libraryName || "School Library")
+      ? (library?.name || "Public Library")
       : (owner?.name || primaryCopy?.ownerName || "Community Member"),
     primaryCopyId: primaryCopy?.id || null,
     primaryCopyCode: primaryCopy?.copyCode || "",
@@ -243,9 +241,10 @@ function enrichBookWithCopies(book, allCopies, usersMap, schoolsMap, borrowingsM
 
 module.exports = {
   BOOK_CONDITIONS,
-  MEMBERSHIP_TYPES,
   USER_ROLES,
   SHARING_OPTIONS,
+  AGE_GROUPS,
+  PAYMENT_METHODS,
   CATEGORIES,
   makeId,
   clean,
@@ -260,8 +259,9 @@ module.exports = {
   logActivity,
   createNotification,
   notifyAdmins,
-  notifySchoolAdmins,
   generateCopyCode,
+  ageGroupLabel,
+  paymentMethodLabel,
   enrichCopy,
   enrichBookWithCopies
 };

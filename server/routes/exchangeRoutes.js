@@ -144,7 +144,7 @@ router.post("/exchanges", requireLogin, async (req, res) => {
       return { status: 400, error: "This copy is not open for member-to-member book exchange." };
     }
     if (offeredCopy.ownerType !== "community") {
-      return { status: 400, error: "School library books cannot be offered in personal exchanges." };
+      return { status: 400, error: "Public library books cannot be offered in community exchanges." };
     }
     if (targetCopy.status !== "available") {
       return { status: 409, error: "The requested copy is not currently available for exchange." };

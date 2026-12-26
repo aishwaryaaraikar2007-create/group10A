@@ -42,14 +42,14 @@ window.OpenShelfAPI = (function () {
     if (!iso) return "—";
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return "—";
-    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    return d.toLocaleDateString("en-IN", { month: "short", day: "numeric", year: "numeric" });
   }
 
   function formatDateTime(iso) {
     if (!iso) return "—";
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return "—";
-    return d.toLocaleString("en-US", {
+    return d.toLocaleString("en-IN", {
       month: "short",
       day: "numeric",
       year: "numeric",
@@ -65,6 +65,9 @@ window.OpenShelfAPI = (function () {
     unavailable: "Unavailable",
     submitted: "Submitted",
     pending_approval: "Pending Approval",
+    pending_verification: "Pending Verification",
+    pending: "Pending",
+    verified: "Verified",
     approved: "Approved",
     rejected: "Rejected",
     added_to_catalogue: "Added to Catalogue",
@@ -80,14 +83,12 @@ window.OpenShelfAPI = (function () {
   };
 
   function statusBadge(status, isOverdue = false) {
-    const effective = isOverdue ? "overdue" : status;
-    const label = isOverdue ? "Overdue" : (STATUS_LABELS[status] || status);
+    const effective = isOverdue ? "overdue" : (status || "pending");
+    const label = isOverdue ? "Overdue" : (STATUS_LABELS[status] || status || "Pending");
     return `<span class="status-label status-${escapeHtml(effective)}">${escapeHtml(label)}</span>`;
   }
 
-  const TONES = ["sunburst", "electric", "violet", "editorial-light", "crimson", "cobalt", "emerald", "cream-blue"];
-  const JACKET_STYLES = ["jacket-banded", "jacket-editorial", "jacket-framed", "jacket-archival", "jacket-split", "jacket-classic"];
-  const AVATAR_TONES = ["av-blue", "av-indigo", "av-teal", "av-sky", "av-amber", "av-slate"];
+  const TONES = ["forest", "sage", "moss", "teal", "slate", "amber"];
 
   function hashString(str = "") {
     let sum = 0;
@@ -98,17 +99,8 @@ window.OpenShelfAPI = (function () {
   }
 
   function coverTone(bookOrCat) {
-    const legacyMap = {
-      sky: "electric",
-      indigo: "violet",
-      teal: "emerald",
-      amber: "sunburst",
-      slate: "editorial-light",
-      rose: "crimson"
-    };
-    if (bookOrCat && typeof bookOrCat === "object" && bookOrCat.coverTone) {
-      const mapped = legacyMap[bookOrCat.coverTone] || bookOrCat.coverTone;
-      if (TONES.includes(mapped)) return `tone-${mapped}`;
+    if (bookOrCat && typeof bookOrCat === "object" && bookOrCat.coverTone && TONES.includes(bookOrCat.coverTone)) {
+      return `tone-${bookOrCat.coverTone}`;
     }
     const str = typeof bookOrCat === "string"
       ? bookOrCat
@@ -116,48 +108,34 @@ window.OpenShelfAPI = (function () {
     return `tone-${TONES[hashString(str) % TONES.length]}`;
   }
 
-  function coverArtForCategory(category = "") {
-    const c = String(category).toLowerCase();
-    if (c.includes("science") || c.includes("tech") || c.includes("math") || c.includes("computer")) {
-      return "/assets/ui/cover_art_science.jpg";
-    }
-    if (c.includes("history") || c.includes("biography") || c.includes("education") || c.includes("reference")) {
-      return "/assets/ui/cover_art_history.jpg";
-    }
-    return "/assets/ui/cover_art_fiction.jpg";
+  function coverArtClass(cat = "") {
+    const c = String(cat).toLowerCase();
+    if (c.includes("science") || c.includes("tech") || c.includes("education")) return "art-science";
+    if (c.includes("history") || c.includes("bio")) return "art-history";
+    return "art-fiction";
   }
 
-  function avatarTone(name = "") {
-    return AVATAR_TONES[hashString(String(name)) % AVATAR_TONES.length];
+  function libraryPhoto(lib) {
+    const key = `${lib?.id || ""} ${lib?.name || ""}`.toLowerCase();
+    if (key.includes("lankesh") || key.includes("memorial")) return "/assets/ui/library_memorial_reading.jpg";
+    if (key.includes("central") || key.includes("shivamogga")) return "/assets/ui/library_central_hall.jpg";
+    return "/assets/ui/hero_library_reading.jpg";
   }
 
   function renderBookCover(book, size = "md") {
     const tone = coverTone(book);
     const title = book.title || book.bookTitle || "Untitled";
     const author = book.author || book.bookAuthor || "";
-    const cat = book.category || book.bookCategory || "Library";
-    const jacketStyle = JACKET_STYLES[hashString(`${title}:${author}`) % JACKET_STYLES.length];
-    const artSrc = coverArtForCategory(cat);
-    const isLightJacket = tone === "tone-editorial-light" || tone === "tone-cream-blue" || tone === "tone-sunburst";
+    const cat = book.category || book.bookCategory || "Book";
+    const art = coverArtClass(cat);
     return `
-      <div class="book-cover-stage book-cover-stage-${size}">
-        <div class="book-cover book-cover-${size} ${tone} ${jacketStyle} ${isLightJacket ? "book-cover-light" : ""}" aria-hidden="true">
-          <img
-            class="book-cover-art"
-            src="${artSrc}"
-            alt=""
-            referrerpolicy="no-referrer"
-            loading="lazy"
-            onerror="this.style.display='none'"
-          >
-          <span class="book-cover-scrim"></span>
-          <span class="book-cover-spine"></span>
-          <span class="book-cover-cat">${escapeHtml(cat)}</span>
-          <div class="book-cover-center">
-            <span class="book-cover-title">${escapeHtml(title)}</span>
-          </div>
-          <span class="book-cover-author">${escapeHtml(author)}</span>
+      <div class="book-cover book-cover-${size} ${art} ${tone}" aria-hidden="true">
+        <span class="book-cover-spine"></span>
+        <span class="book-cover-cat">${escapeHtml(cat)}</span>
+        <div class="book-cover-center">
+          <span class="book-cover-title">${escapeHtml(title)}</span>
         </div>
+        <span class="book-cover-author">${escapeHtml(author)}</span>
       </div>
     `;
   }
@@ -180,18 +158,9 @@ window.OpenShelfAPI = (function () {
     `;
   }
 
-  function kineticText(text, continuousFloat = false) {
-    let idx = 0;
-    const cls = continuousFloat ? "kinetic-letter kinetic-letter-float" : "kinetic-letter";
-    return String(text)
-      .split(" ")
-      .map(word => {
-        const letters = Array.from(word)
-          .map(ch => `<span class="${cls}" style="--i:${idx++}">${escapeHtml(ch)}</span>`)
-          .join("");
-        return `<span class="kinetic-word">${letters}</span>`;
-      })
-      .join("");
+  // Plain crisp typography (no distracting floating letter animations)
+  function kineticText(text) {
+    return escapeHtml(text);
   }
 
   function initials(name = "OS") {
@@ -202,14 +171,22 @@ window.OpenShelfAPI = (function () {
   }
 
   function roleLabel(role) {
-    if (role === "admin") return "Platform Admin";
-    if (role === "school_admin") return "School Librarian";
-    if (role === "student") return "School Student";
-    return "Community Member";
+    return role === "admin" ? "Admin" : "Community Member";
+  }
+
+  function ageGroupLabel(group) {
+    if (group === "school_student") return "School Student";
+    if (group === "college_student") return "College Student";
+    return "Adult";
+  }
+
+  function paymentMethodLabel(method) {
+    if (method === "seva_sindhu") return "Seva Sindhu Online (where supported)";
+    return "In-person at Library Counter";
   }
 
   function sharingLabel(options = []) {
-    const map = { borrow: "Borrowing", exchange: "Exchange", donate: "Donation" };
+    const map = { borrow: "Borrow", exchange: "Exchange", donate: "Donate" };
     const list = Array.isArray(options) && options.length ? options : ["borrow"];
     return list.map(o => map[o] || o).join(" · ");
   }
@@ -240,12 +217,14 @@ window.OpenShelfAPI = (function () {
     formatDateTime,
     statusBadge,
     coverTone,
-    avatarTone,
+    libraryPhoto,
     renderBookCover,
     renderSkeletonView,
     kineticText,
     initials,
     roleLabel,
+    ageGroupLabel,
+    paymentMethodLabel,
     sharingLabel,
     downloadCsv
   };

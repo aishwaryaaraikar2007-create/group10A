@@ -119,13 +119,7 @@ function requireAdmin(req, res, next) {
 }
 
 function requireSchoolAdminOrAdmin(req, res, next) {
-  if (!req.user) {
-    return res.status(401).json({ error: "Please log in to continue." });
-  }
-  if (req.user.role !== "admin" && req.user.role !== "school_admin") {
-    return res.status(403).json({ error: "School library administrator or platform administrator permission is required." });
-  }
-  next();
+  return requireAdmin(req, res, next);
 }
 
 function requireCsrfGuard(req, res, next) {
