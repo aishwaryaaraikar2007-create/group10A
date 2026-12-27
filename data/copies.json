@@ -1,1 +1,312 @@
-[]
+[
+  {
+    "id": "demo-book-scl-01-c1",
+    "copyCode": "SCL-001",
+    "bookId": "demo-book-scl-01",
+    "ownerType": "school",
+    "ownerId": "demo-admin",
+    "schoolId": "demo-lib-shivamogga-central",
+    "holdingLibrary": "Shivamogga Central Library",
+    "shelfLocation": "Biography · Rack A1",
+    "city": "Shivamogga",
+    "locality": "B.H. Road",
+    "preferredHandoverLocation": "Shivamogga Central Library Counter",
+    "condition": "Good",
+    "sharingOptions": [
+      "borrow"
+    ],
+    "deliveryOptions": [
+      "mutual_pickup"
+    ],
+    "askingPrice": 0,
+    "exchangeable": false,
+    "status": "available",
+    "currentHolderId": "demo-admin",
+    "activeBorrowingId": null,
+    "activeExchangeId": null,
+    "donationId": null,
+    "donatedById": null,
+    "isDemo": true,
+    "createdAt": "2026-11-27T14:27:51.731Z",
+    "updatedAt": "2026-12-26T14:27:51.731Z"
+  },
+  {
+    "id": "demo-book-scl-02-c1",
+    "copyCode": "SCL-002",
+    "bookId": "demo-book-scl-02",
+    "ownerType": "school",
+    "ownerId": "demo-admin",
+    "schoolId": "demo-lib-shivamogga-central",
+    "holdingLibrary": "Shivamogga Central Library",
+    "shelfLocation": "Fiction · Rack B2",
+    "city": "Shivamogga",
+    "locality": "B.H. Road",
+    "preferredHandoverLocation": "Shivamogga Central Library Counter",
+    "condition": "Good",
+    "sharingOptions": [
+      "borrow"
+    ],
+    "deliveryOptions": [
+      "mutual_pickup"
+    ],
+    "askingPrice": 0,
+    "exchangeable": false,
+    "status": "available",
+    "currentHolderId": "demo-admin",
+    "activeBorrowingId": null,
+    "activeExchangeId": null,
+    "donationId": null,
+    "donatedById": null,
+    "isDemo": true,
+    "createdAt": "2026-11-28T14:27:51.731Z",
+    "updatedAt": "2026-12-26T14:27:51.731Z"
+  },
+  {
+    "id": "demo-book-scl-03-c1",
+    "copyCode": "SCL-003",
+    "bookId": "demo-book-scl-03",
+    "ownerType": "school",
+    "ownerId": "demo-admin",
+    "schoolId": "demo-lib-shivamogga-central",
+    "holdingLibrary": "Shivamogga Central Library",
+    "shelfLocation": "Science · Rack C1",
+    "city": "Shivamogga",
+    "locality": "B.H. Road",
+    "preferredHandoverLocation": "Shivamogga Central Library Counter",
+    "condition": "Like New",
+    "sharingOptions": [
+      "borrow"
+    ],
+    "deliveryOptions": [
+      "mutual_pickup"
+    ],
+    "askingPrice": 0,
+    "exchangeable": false,
+    "status": "available",
+    "currentHolderId": "demo-admin",
+    "activeBorrowingId": null,
+    "activeExchangeId": null,
+    "donationId": null,
+    "donatedById": null,
+    "isDemo": true,
+    "createdAt": "2026-11-29T14:27:51.731Z",
+    "updatedAt": "2026-12-26T14:27:51.731Z"
+  },
+  {
+    "id": "demo-book-scl-04-c1",
+    "copyCode": "SCL-004",
+    "bookId": "demo-book-scl-04",
+    "ownerType": "school",
+    "ownerId": "demo-admin",
+    "schoolId": "demo-lib-shivamogga-central",
+    "holdingLibrary": "Shivamogga Central Library",
+    "shelfLocation": "History · Rack D1",
+    "city": "Shivamogga",
+    "locality": "B.H. Road",
+    "preferredHandoverLocation": "Shivamogga Central Library Counter",
+    "condition": "Good",
+    "sharingOptions": [
+      "borrow"
+    ],
+    "deliveryOptions": [
+      "mutual_pickup"
+    ],
+    "askingPrice": 0,
+    "exchangeable": false,
+    "status": "available",
+    "currentHolderId": "demo-admin",
+    "activeBorrowingId": null,
+    "activeExchangeId": null,
+    "donationId": null,
+    "donatedById": null,
+    "isDemo": true,
+    "createdAt": "2026-11-30T14:27:51.731Z",
+    "updatedAt": "2026-12-26T14:27:51.731Z"
+  },
+  {
+    "id": "demo-book-scl-05-c1",
+    "copyCode": "SCL-005",
+    "bookId": "demo-book-scl-05",
+    "ownerType": "school",
+    "ownerId": "demo-admin",
+    "schoolId": "demo-lib-shivamogga-central",
+    "holdingLibrary": "Shivamogga Central Library",
+    "shelfLocation": "Self-Dev · Rack E1",
+    "city": "Shivamogga",
+    "locality": "B.H. Road",
+    "preferredHandoverLocation": "Shivamogga Central Library Counter",
+    "condition": "New",
+    "sharingOptions": [
+      "borrow"
+    ],
+    "deliveryOptions": [
+      "mutual_pickup"
+    ],
+    "askingPrice": 0,
+    "exchangeable": false,
+    "status": "available",
+    "currentHolderId": "demo-admin",
+    "activeBorrowingId": null,
+    "activeExchangeId": null,
+    "donationId": null,
+    "donatedById": null,
+    "isDemo": true,
+    "createdAt": "2026-12-01T14:27:51.731Z",
+    "updatedAt": "2026-12-26T14:27:51.731Z"
+  },
+  {
+    "id": "demo-book-plm-01-c1",
+    "copyCode": "PLM-001",
+    "bookId": "demo-book-plm-01",
+    "ownerType": "school",
+    "ownerId": "demo-admin",
+    "schoolId": "demo-lib-p-lankesh",
+    "holdingLibrary": "P. Lankesh Memorial Library",
+    "shelfLocation": "Kannada · Shelf K1",
+    "city": "Shivamogga",
+    "locality": "Kuvempu Nagar",
+    "preferredHandoverLocation": "P. Lankesh Memorial Library Counter",
+    "condition": "Good",
+    "sharingOptions": [
+      "borrow"
+    ],
+    "deliveryOptions": [
+      "mutual_pickup"
+    ],
+    "askingPrice": 0,
+    "exchangeable": false,
+    "status": "available",
+    "currentHolderId": "demo-admin",
+    "activeBorrowingId": null,
+    "activeExchangeId": null,
+    "donationId": null,
+    "donatedById": null,
+    "isDemo": true,
+    "createdAt": "2026-12-03T14:27:51.731Z",
+    "updatedAt": "2026-12-26T14:27:51.731Z"
+  },
+  {
+    "id": "demo-book-plm-02-c1",
+    "copyCode": "PLM-002",
+    "bookId": "demo-book-plm-02",
+    "ownerType": "school",
+    "ownerId": "demo-admin",
+    "schoolId": "demo-lib-p-lankesh",
+    "holdingLibrary": "P. Lankesh Memorial Library",
+    "shelfLocation": "Kannada · Shelf K2",
+    "city": "Shivamogga",
+    "locality": "Kuvempu Nagar",
+    "preferredHandoverLocation": "P. Lankesh Memorial Library Counter",
+    "condition": "Good",
+    "sharingOptions": [
+      "borrow"
+    ],
+    "deliveryOptions": [
+      "mutual_pickup"
+    ],
+    "askingPrice": 0,
+    "exchangeable": false,
+    "status": "available",
+    "currentHolderId": "demo-admin",
+    "activeBorrowingId": null,
+    "activeExchangeId": null,
+    "donationId": null,
+    "donatedById": null,
+    "isDemo": true,
+    "createdAt": "2026-12-04T14:27:51.731Z",
+    "updatedAt": "2026-12-26T14:27:51.731Z"
+  },
+  {
+    "id": "demo-book-plm-03-c1",
+    "copyCode": "PLM-003",
+    "bookId": "demo-book-plm-03",
+    "ownerType": "school",
+    "ownerId": "demo-admin",
+    "schoolId": "demo-lib-p-lankesh",
+    "holdingLibrary": "P. Lankesh Memorial Library",
+    "shelfLocation": "Kannada · Shelf K1",
+    "city": "Shivamogga",
+    "locality": "Kuvempu Nagar",
+    "preferredHandoverLocation": "P. Lankesh Memorial Library Counter",
+    "condition": "Like New",
+    "sharingOptions": [
+      "borrow"
+    ],
+    "deliveryOptions": [
+      "mutual_pickup"
+    ],
+    "askingPrice": 0,
+    "exchangeable": false,
+    "status": "available",
+    "currentHolderId": "demo-admin",
+    "activeBorrowingId": null,
+    "activeExchangeId": null,
+    "donationId": null,
+    "donatedById": null,
+    "isDemo": true,
+    "createdAt": "2026-12-05T14:27:51.731Z",
+    "updatedAt": "2026-12-26T14:27:51.731Z"
+  },
+  {
+    "id": "demo-book-plm-04-c1",
+    "copyCode": "PLM-004",
+    "bookId": "demo-book-plm-04",
+    "ownerType": "school",
+    "ownerId": "demo-admin",
+    "schoolId": "demo-lib-p-lankesh",
+    "holdingLibrary": "P. Lankesh Memorial Library",
+    "shelfLocation": "Kannada · Shelf K3",
+    "city": "Shivamogga",
+    "locality": "Kuvempu Nagar",
+    "preferredHandoverLocation": "P. Lankesh Memorial Library Counter",
+    "condition": "Good",
+    "sharingOptions": [
+      "borrow"
+    ],
+    "deliveryOptions": [
+      "mutual_pickup"
+    ],
+    "askingPrice": 0,
+    "exchangeable": false,
+    "status": "available",
+    "currentHolderId": "demo-admin",
+    "activeBorrowingId": null,
+    "activeExchangeId": null,
+    "donationId": null,
+    "donatedById": null,
+    "isDemo": true,
+    "createdAt": "2026-12-06T14:27:51.731Z",
+    "updatedAt": "2026-12-26T14:27:51.731Z"
+  },
+  {
+    "id": "demo-book-plm-05-c1",
+    "copyCode": "PLM-005",
+    "bookId": "demo-book-plm-05",
+    "ownerType": "school",
+    "ownerId": "demo-admin",
+    "schoolId": "demo-lib-p-lankesh",
+    "holdingLibrary": "P. Lankesh Memorial Library",
+    "shelfLocation": "Fiction · Shelf F1",
+    "city": "Shivamogga",
+    "locality": "Kuvempu Nagar",
+    "preferredHandoverLocation": "P. Lankesh Memorial Library Counter",
+    "condition": "Good",
+    "sharingOptions": [
+      "borrow"
+    ],
+    "deliveryOptions": [
+      "mutual_pickup"
+    ],
+    "askingPrice": 0,
+    "exchangeable": false,
+    "status": "available",
+    "currentHolderId": "demo-admin",
+    "activeBorrowingId": null,
+    "activeExchangeId": null,
+    "donationId": null,
+    "donatedById": null,
+    "isDemo": true,
+    "createdAt": "2026-12-07T14:27:51.731Z",
+    "updatedAt": "2026-12-26T14:27:51.731Z"
+  }
+]

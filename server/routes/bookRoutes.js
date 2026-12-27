@@ -7,6 +7,8 @@ const {
   clean,
   isValidIsbn,
   normalizeSharingOptions,
+  normalizeDeliveryOptions,
+  normalizePrice,
   formatGeneralLocation,
   generateCopyCode,
   enrichCopy,
@@ -17,7 +19,7 @@ const {
 
 const router = express.Router();
 
-const COVER_TONES = ["cobalt", "sky", "indigo", "teal", "amber", "slate", "emerald", "rose"];
+const COVER_TONES = ["forest", "sage", "moss", "teal", "slate", "amber"];
 
 function canManageBook(user, book) {
   if (!user || !book) return false;
@@ -225,7 +227,7 @@ router.post("/books", requireLogin, async (req, res) => {
   const pages = req.body.pages ? Number(req.body.pages) : null;
   const requestedSource = clean(req.body.sourceType, 20);
   const shelfLocation = clean(req.body.shelfLocation, 80);
-  const city = clean(req.body.city, 60) || req.user.city || "";
+  const city = clean(req.body.city, 60) || req.user.city || "Shivamogga";
   const locality = clean(req.body.locality, 80) || req.user.locality || "";
   const preferredHandoverLocation = clean(req.body.preferredHandoverLocation, 120) || req.user.preferredHandoverLocation || "";
 
@@ -283,6 +285,10 @@ router.post("/books", requireLogin, async (req, res) => {
       ? req.body.sharingOptions
       : (req.body.exchangeable ? ["borrow", "exchange"] : ["borrow"]);
     const sharingOptions = normalizeSharingOptions(rawSharing, book.sourceType);
+    const deliveryOptions = normalizeDeliveryOptions(req.body.deliveryOptions, book.sourceType);
+    const askingPrice = !isLibraryBook && sharingOptions.includes("sale")
+      ? normalizePrice(req.body.askingPrice)
+      : 0;
 
     const createdCopies = [];
     for (let i = 0; i < copyCount; i++) {
@@ -308,6 +314,8 @@ router.post("/books", requireLogin, async (req, res) => {
         condition,
         sharingOptions,
         exchangeable: sharingOptions.includes("exchange"),
+        askingPrice,
+        deliveryOptions,
         status: "available",
         currentHolderId: book.ownerId,
         activeBorrowingId: null,
@@ -452,8 +460,54 @@ router.patch("/books/:id", requireLogin, async (req, res) => {
       book.description = clean(req.body.description, 600);
     }
 
-    book.updatedAt = new Date().toISOString();
+    const now = new Date().toISOString();
+    book.updatedAt = now;
     writeCollection("books", books);
+
+    if (book.sourceType === "community") {
+      const copies = readCollection("copies");
+      const copy = copies.find(c => c.bookId === book.id && (req.user.role === "admin" || c.ownerId === req.user.id));
+      if (copy) {
+        if (req.body.condition !== undefined && BOOK_CONDITIONS.includes(req.body.condition)) {
+          copy.condition = req.body.condition;
+        }
+        if (req.body.city !== undefined) {
+          copy.city = clean(req.body.city, 60) || "Shivamogga";
+        }
+        if (req.body.locality !== undefined) {
+          copy.locality = clean(req.body.locality, 80);
+        }
+        if (req.body.city !== undefined || req.body.locality !== undefined) {
+          copy.holdingLibrary = formatGeneralLocation(copy.city, copy.locality);
+        }
+        if (req.body.preferredHandoverLocation !== undefined) {
+          copy.preferredHandoverLocation = clean(req.body.preferredHandoverLocation, 120);
+        }
+        if (req.body.sharingOptions !== undefined) {
+          const nextSharing = normalizeSharingOptions(req.body.sharingOptions, "community");
+          copy.sharingOptions = nextSharing;
+          copy.exchangeable = nextSharing.includes("exchange");
+        } else if (typeof req.body.exchangeable === "boolean") {
+          const set = new Set(copy.sharingOptions || ["borrow"]);
+          if (req.body.exchangeable) set.add("exchange");
+          else set.delete("exchange");
+          if (set.size === 0) set.add("borrow");
+          copy.sharingOptions = Array.from(set);
+          copy.exchangeable = copy.sharingOptions.includes("exchange");
+        }
+        if (req.body.deliveryOptions !== undefined) {
+          copy.deliveryOptions = normalizeDeliveryOptions(req.body.deliveryOptions, "community");
+        }
+        if (req.body.askingPrice !== undefined || req.body.sharingOptions !== undefined) {
+          copy.askingPrice = copy.sharingOptions.includes("sale")
+            ? normalizePrice(req.body.askingPrice !== undefined ? req.body.askingPrice : copy.askingPrice)
+            : 0;
+        }
+        copy.updatedAt = now;
+        writeCollection("copies", copies);
+      }
+    }
+
     logActivity({
       actor: req.user,
       action: "book.updated",

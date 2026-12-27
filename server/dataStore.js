@@ -36,6 +36,7 @@ const COLLECTION_FILES = {
   donations: "donations.json",
   borrowings: "borrowings.json",
   exchanges: "exchanges.json",
+  sales: "sales.json",
   memberships: "memberships.json",
   activityLogs: "activityLogs.json",
   notifications: "notifications.json"

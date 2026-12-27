@@ -3,8 +3,13 @@ const { readCollection, writeCollection, withWriteLock } = require("../dataStore
 const { requireLogin } = require("../middleware/auth");
 const {
   BOOK_CONDITIONS,
+  DELIVERY_OPTIONS,
+  DELIVERY_STATUSES,
+  RETURN_COURIER_PAYERS,
   makeId,
   clean,
+  normalizePrice,
+  sanitizeDeliveryForViewer,
   isBorrowingActive,
   isBorrowingOverdue,
   getDaysOverdue,
@@ -34,12 +39,14 @@ function enrichBorrowing(br, booksMap, copiesMap, usersMap, schoolsMap, viewer, 
   const overdue = isBorrowingOverdue(br, now);
 
   // Privacy rule: only expose exact handover instructions once approved / active / completed to authorized parties
+  const isParticipant = viewer.id === br.borrowerId || canApproveOrConfirmBorrowing(viewer, br);
   const canSeeHandover =
     ["approved", "borrowed", "return_requested", "returned"].includes(br.status) &&
-    (viewer.id === br.borrowerId || canApproveOrConfirmBorrowing(viewer, br));
+    isParticipant;
 
   return {
     ...br,
+    ...sanitizeDeliveryForViewer(br, isParticipant),
     copyCode: br.copyCode || copy?.copyCode || "",
     shelfLocation: copy?.shelfLocation || "",
     holdingLibrary: copy?.holdingLibrary || (school ? school.name : formatGeneralLocation(owner?.city, owner?.locality)),
@@ -47,6 +54,7 @@ function enrichBorrowing(br, booksMap, copiesMap, usersMap, schoolsMap, viewer, 
       ? (school ? `${school.locality}, ${school.city}` : "Shivamogga")
       : formatGeneralLocation(owner?.city, owner?.locality),
     preferredHandoverLocation: copy?.preferredHandoverLocation || owner?.preferredHandoverLocation || "",
+    deliveryOptions: copy?.deliveryOptions || (br.sourceType === "school" ? ["mutual_pickup"] : ["mutual_pickup", "courier"]),
     bookTitle: book?.title || br.bookTitle || "Book",
     bookAuthor: book?.author || br.bookAuthor || "",
     bookCategory: book?.category || br.bookCategory || "",
@@ -203,6 +211,16 @@ router.post("/borrowings", requireLogin, async (req, res) => {
       returnedAt: null,
       returnConfirmedBy: null,
       returnCondition: "",
+      deliveryMethod: "",
+      deliveryStatus: "arrangement_pending",
+      courierCharge: 0,
+      courierChargeAgreed: false,
+      deliveryAddressPrivate: "",
+      deliveryNotes: "",
+      returnArrangement: "",
+      returnCourierPaidBy: "borrower",
+      dispatchedAt: null,
+      deliveredAt: null,
       isDemo: false,
       createdAt: now,
       updatedAt: now
@@ -583,6 +601,92 @@ router.patch("/borrowings/:id/confirm-return", requireLogin, async (req, res) =>
     });
 
     return { borrowing: br, copy };
+  });
+
+  if (result.error) return res.status(result.status || 400).json({ error: result.error });
+  res.json(result);
+});
+
+// Update optional courier delivery or mutual pickup arrangement for an accepted community borrowing
+router.patch("/borrowings/:id/delivery", requireLogin, async (req, res) => {
+  const result = await withWriteLock(() => {
+    const borrowings = readCollection("borrowings");
+    const br = borrowings.find(item => item.id === req.params.id);
+    if (!br) return { status: 404, error: "Borrowing record not found." };
+
+    const isParticipant = req.user.id === br.borrowerId || canApproveOrConfirmBorrowing(req.user, br);
+    if (!isParticipant) {
+      return { status: 403, error: "Only the borrower, owner, or Admin can manage delivery details." };
+    }
+    if (br.sourceType !== "community") {
+      return { status: 400, error: "Public library books are collected directly from the library counter." };
+    }
+    if (!["approved", "borrowed", "return_requested"].includes(br.status)) {
+      return { status: 400, error: "Delivery arrangement is available after a borrow request is accepted." };
+    }
+
+    const now = new Date().toISOString();
+    if (req.body.deliveryMethod !== undefined) {
+      const m = clean(req.body.deliveryMethod, 30);
+      if (m && !DELIVERY_OPTIONS.includes(m)) {
+        return { status: 400, error: "Select Mutual Pickup or Courier Delivery." };
+      }
+      br.deliveryMethod = m;
+    }
+    if (req.body.courierCharge !== undefined) {
+      br.courierCharge = normalizePrice(req.body.courierCharge);
+    }
+    if (typeof req.body.courierChargeAgreed === "boolean") {
+      br.courierChargeAgreed = req.body.courierChargeAgreed;
+    }
+    if (req.body.deliveryAddressPrivate !== undefined) {
+      br.deliveryAddressPrivate = clean(req.body.deliveryAddressPrivate, 260);
+    }
+    if (req.body.deliveryNotes !== undefined) {
+      br.deliveryNotes = clean(req.body.deliveryNotes, 260);
+    }
+    if (req.body.returnArrangement !== undefined) {
+      br.returnArrangement = clean(req.body.returnArrangement, 260);
+    }
+    if (req.body.returnCourierPaidBy !== undefined) {
+      const payer = clean(req.body.returnCourierPaidBy, 30);
+      if (!RETURN_COURIER_PAYERS.includes(payer)) {
+        return { status: 400, error: "Select who pays the return courier charge." };
+      }
+      br.returnCourierPaidBy = payer;
+    }
+    if (req.body.deliveryStatus !== undefined) {
+      const nextStatus = clean(req.body.deliveryStatus, 30);
+      if (!DELIVERY_STATUSES.includes(nextStatus)) {
+        return { status: 400, error: "Select a valid delivery status." };
+      }
+      br.deliveryStatus = nextStatus;
+      if (nextStatus === "dispatched" && !br.dispatchedAt) br.dispatchedAt = now;
+      if (nextStatus === "delivered" && !br.deliveredAt) br.deliveredAt = now;
+    }
+
+    br.updatedAt = now;
+    writeCollection("borrowings", borrowings);
+
+    logActivity({
+      actor: req.user,
+      action: "borrowing.delivery_updated",
+      entityType: "borrowing",
+      entityId: br.id,
+      summary: `${req.user.name} updated delivery details for "${br.bookTitle}" (${br.deliveryMethod || "pending"}, ${br.deliveryStatus}).`
+    });
+    const otherUserId = req.user.id === br.borrowerId ? br.ownerId : br.borrowerId;
+    if (otherUserId && otherUserId !== req.user.id) {
+      createNotification({
+        userId: otherUserId,
+        type: "info",
+        title: "Borrowing Delivery Updated",
+        message: `${req.user.name} updated delivery status for "${br.bookTitle}".`,
+        linkView: otherUserId === br.borrowerId ? "borrowing" : "incoming-requests"
+      });
+    }
+
+    return { borrowing: { ...br, ...sanitizeDeliveryForViewer(br, true) } };
   });
 
   if (result.error) return res.status(result.status || 400).json({ error: result.error });

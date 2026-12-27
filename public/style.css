@@ -1419,9 +1419,9 @@ img { display: block; max-width: 100%; }
   font-weight: 700;
   white-space: nowrap;
 }
-.status-available, .status-returned, .status-completed, .status-added_to_catalogue, .status-active, .status-verified { color: var(--green-700); }
-.status-borrowed, .status-approved, .status-accepted { color: #1d5d73; }
-.status-requested, .status-submitted, .status-pending_approval, .status-pending_verification, .status-pending, .status-return_requested, .status-exchange_pending { color: var(--amber-700); }
+.status-available, .status-returned, .status-completed, .status-added_to_catalogue, .status-active, .status-verified, .status-delivered { color: var(--green-700); }
+.status-borrowed, .status-approved, .status-accepted, .status-ready_for_dispatch, .status-dispatched { color: #1d5d73; }
+.status-requested, .status-submitted, .status-pending_approval, .status-pending_verification, .status-pending, .status-return_requested, .status-exchange_pending, .status-arrangement_pending { color: var(--amber-700); }
 .status-overdue, .status-rejected, .status-suspended, .status-unavailable, .status-cancelled { color: var(--red-700); }
 
 .source-tag {

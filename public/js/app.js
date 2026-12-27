@@ -11,6 +11,13 @@
     initials,
     roleLabel,
     sharingLabel,
+    SHIVAMOGGA_LOCALITIES,
+    formatRupees,
+    deliveryMethodLabel,
+    deliveryStatusLabel,
+    deliveryOptionsLabel,
+    returnPayerLabel,
+    exchangeSplitLabel,
     libraryPhoto
   } = window.OpenShelfAPI;
   const SchoolViews = window.OpenShelfSchoolViews;
@@ -369,6 +376,7 @@
         case "my-borrowings": await renderMyBorrowings(); break;
         case "incoming-requests": await renderIncomingRequests(); break;
         case "exchanges": await renderExchanges(); break;
+        case "sales": await renderSales(); break;
         case "donations": await renderDonations(); break;
         case "membership": await SchoolViews.renderMemberships(ctx); break;
         case "my-activity": await renderMyActivityProfile(); break;
@@ -379,6 +387,7 @@
         case "admin-borrowing": await AdminViews.renderAdminBorrowing(ctx); break;
         case "admin-community-books": await AdminViews.renderAdminCommunityBooks(ctx); break;
         case "admin-exchanges": await AdminViews.renderAdminExchanges(ctx); break;
+        case "admin-sales": await AdminViews.renderAdminSales(ctx); break;
         case "admin-donations": await AdminViews.renderAdminDonations(ctx); break;
         case "admin-memberships": await AdminViews.renderAdminMemberships(ctx); break;
         case "admin-members": await AdminViews.renderAdminMembers(ctx); break;
@@ -609,7 +618,11 @@
                       ${statusBadge(book.status)}
                     </div>
                     <div class="muted-text" style="margin-top:4px;">
-                      Area: ${escapeHtml(book.generalLocation || "Shivamogga")} · ${escapeHtml(sharingLabel(book.sharingOptions))}
+                      ${escapeHtml(book.generalLocation || "Shivamogga")} · ${escapeHtml(sharingLabel(book.sharingOptions))}
+                    </div>
+                    <div class="muted-text" style="margin-top:2px;">
+                      ${escapeHtml(deliveryOptionsLabel(book.deliveryOptions))}
+                      ${book.sharingOptions.includes("sale") && book.askingPrice > 0 ? ` · <strong>Price: ${formatRupees(book.askingPrice)}</strong> (excl. delivery)` : ""}
                     </div>
                   </div>
                 </div>
@@ -620,6 +633,9 @@
                   ` : ""}
                   ${book.status === "available" && book.sharingOptions.includes("exchange") ? `
                     <button type="button" class="btn btn-secondary btn-sm" data-exchange-copy="${escapeHtml(book.primaryCopyId)}" data-exchange-title="${escapeHtml(book.title)}">Propose Exchange</button>
+                  ` : ""}
+                  ${book.status === "available" && book.sharingOptions.includes("sale") ? `
+                    <button type="button" class="btn btn-secondary btn-sm" data-buy-copy="${escapeHtml(book.primaryCopyId)}" data-buy-title="${escapeHtml(book.title)}" data-buy-price="${book.askingPrice || 0}">Request to Buy</button>
                   ` : ""}
                 </div>
               </article>
@@ -648,6 +664,9 @@
     });
     els.viewRoot.querySelectorAll("[data-exchange-copy]").forEach(btn => {
       btn.addEventListener("click", () => openProposeExchangeModal(btn.dataset.exchangeCopy, btn.dataset.exchangeTitle));
+    });
+    els.viewRoot.querySelectorAll("[data-buy-copy]").forEach(btn => {
+      btn.addEventListener("click", () => openRequestSaleModal(btn.dataset.buyCopy, btn.dataset.buyTitle, Number(btn.dataset.buyPrice) || 0));
     });
   }
 
@@ -679,7 +698,11 @@
                       <div class="muted-text">${escapeHtml(b.author)}</div>
                     </td>
                     <td>${escapeHtml(b.category)} · ${escapeHtml(b.condition)}</td>
-                    <td>${escapeHtml(sharingLabel(b.sharingOptions))}</td>
+                    <td>
+                      ${escapeHtml(sharingLabel(b.sharingOptions))}
+                      ${b.askingPrice > 0 && b.sharingOptions.includes("sale") ? `<div class="muted-text">Price: ${formatRupees(b.askingPrice)}</div>` : ""}
+                      <div class="muted-text">${escapeHtml(b.generalLocation || "Shivamogga")} · ${escapeHtml(deliveryOptionsLabel(b.deliveryOptions))}</div>
+                    </td>
                     <td>${statusBadge(b.status)}</td>
                     <td>
                       <div class="table-actions">
@@ -747,11 +770,22 @@
                     <td>
                       ${statusBadge(br.status, br.isOverdue)}
                       ${br.handoverInstructions ? `<div class="privacy-box"><strong>Handover:</strong> ${escapeHtml(br.handoverInstructions)}</div>` : ""}
+                      ${br.sourceType === "community" && ["approved", "borrowed", "return_requested", "returned"].includes(br.status) ? `
+                        <div class="muted-text" style="margin-top:4px;">
+                          ${escapeHtml(deliveryMethodLabel(br.deliveryMethod))} · ${escapeHtml(deliveryStatusLabel(br.deliveryStatus))}
+                          ${br.courierCharge > 0 ? ` · Courier: ${formatRupees(br.courierCharge)}` : ""}
+                          ${br.deliveryMethod === "courier" ? ` · ${escapeHtml(returnPayerLabel(br.returnCourierPaidBy))}` : ""}
+                        </div>
+                        ${br.deliveryAddressPrivate ? `<div class="privacy-box"><strong>Private Address:</strong> ${escapeHtml(br.deliveryAddressPrivate)}</div>` : ""}
+                      ` : ""}
                     </td>
                     <td>
                       <div class="table-actions">
                         ${(br.status === "requested" || br.status === "approved") ? `
                           <button type="button" class="btn btn-danger btn-sm" data-cancel-bor="${br.id}">Cancel</button>
+                        ` : ""}
+                        ${br.sourceType === "community" && ["approved", "borrowed", "return_requested"].includes(br.status) ? `
+                          <button type="button" class="btn btn-secondary btn-sm" data-bor-delivery="${br.id}">Delivery / Courier</button>
                         ` : ""}
                         ${br.status === "borrowed" ? `
                           <button type="button" class="btn btn-secondary btn-sm" data-ret-req="${br.id}">Request Return</button>
@@ -767,6 +801,12 @@
       </section>
     `;
 
+    els.viewRoot.querySelectorAll("[data-bor-delivery]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const item = list.find(x => x.id === btn.dataset.borDelivery);
+        if (item) openDeliveryModal("borrowing", item);
+      });
+    });
     els.viewRoot.querySelectorAll("[data-cancel-bor]").forEach(btn => {
       btn.addEventListener("click", async () => {
         const ok = await confirmDialog("Cancel borrowing request?", "This will withdraw your request.");
@@ -839,7 +879,17 @@
                       ${br.notes ? `<div class="muted-text">"${escapeHtml(br.notes)}"</div>` : ""}
                     </td>
                     <td class="num">${br.dueDate ? `Due ${formatDate(br.dueDate)}` : `${br.requestedDays} days`}</td>
-                    <td>${statusBadge(br.status, br.isOverdue)}</td>
+                    <td>
+                      ${statusBadge(br.status, br.isOverdue)}
+                      ${br.sourceType === "community" && ["approved", "borrowed", "return_requested", "returned"].includes(br.status) ? `
+                        <div class="muted-text" style="margin-top:4px;">
+                          ${escapeHtml(deliveryMethodLabel(br.deliveryMethod))} · ${escapeHtml(deliveryStatusLabel(br.deliveryStatus))}
+                          ${br.courierCharge > 0 ? ` · ${formatRupees(br.courierCharge)}` : ""}
+                          ${br.deliveryMethod === "courier" ? ` · ${escapeHtml(returnPayerLabel(br.returnCourierPaidBy))}` : ""}
+                        </div>
+                        ${br.deliveryAddressPrivate ? `<div class="privacy-box"><strong>Private Address:</strong> ${escapeHtml(br.deliveryAddressPrivate)}</div>` : ""}
+                      ` : ""}
+                    </td>
                     <td>
                       <div class="table-actions">
                         ${br.status === "requested" ? `
@@ -849,6 +899,9 @@
                         ` : ""}
                         ${br.status === "approved" ? `
                           <button type="button" class="btn btn-primary btn-sm" data-in-handover="${br.id}">Confirm Handover</button>
+                        ` : ""}
+                        ${br.sourceType === "community" && ["approved", "borrowed", "return_requested"].includes(br.status) ? `
+                          <button type="button" class="btn btn-secondary btn-sm" data-in-delivery="${br.id}">Delivery / Courier</button>
                         ` : ""}
                         ${(br.status === "borrowed" || br.status === "return_requested") ? `
                           <button type="button" class="btn btn-success btn-sm" data-in-return="${br.id}">Confirm Return</button>
@@ -864,6 +917,12 @@
       </section>
     `;
 
+    els.viewRoot.querySelectorAll("[data-in-delivery]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const item = list.find(x => x.id === btn.dataset.inDelivery);
+        if (item) openDeliveryModal("borrowing", item);
+      });
+    });
     els.viewRoot.querySelectorAll("[data-in-issue]").forEach(btn => {
       btn.addEventListener("click", () => openBorrowIssueModal(btn.dataset.inIssue, "approve_and_issue"));
     });
@@ -931,13 +990,21 @@
                         <strong>${escapeHtml(ex.offeredBookTitle)}</strong> ↔ <strong>${escapeHtml(ex.targetBookTitle)}</strong>
                         ${ex.message ? `<div class="muted-text">"${escapeHtml(ex.message)}"</div>` : ""}
                         ${ex.handoverInstructions ? `<div class="privacy-box"><strong>Handover:</strong> ${escapeHtml(ex.handoverInstructions)}</div>` : ""}
+                        ${["accepted", "completed"].includes(ex.status) ? `
+                          <div class="muted-text" style="margin-top:4px;">
+                            ${escapeHtml(deliveryMethodLabel(ex.deliveryMethod))} · ${escapeHtml(deliveryStatusLabel(ex.deliveryStatus))}
+                            ${ex.exchangeDeliverySplit ? ` · ${escapeHtml(exchangeSplitLabel(ex.exchangeDeliverySplit))}` : ""}
+                            ${ex.courierCharge > 0 ? ` · ${formatRupees(ex.courierCharge)}` : ""}
+                          </div>
+                          ${ex.deliveryAddressPrivate ? `<div class="privacy-box"><strong>Private Address:</strong> ${escapeHtml(ex.deliveryAddressPrivate)}</div>` : ""}
+                        ` : ""}
                       </td>
                       <td>${escapeHtml(otherName)}<div class="muted-text">${ex.direction === "incoming" ? "Incoming" : "Outgoing"}</div></td>
                       <td class="muted-text">
                         ${escapeHtml(ex.requesterName)}: ${ex.requesterConfirmed ? "Confirmed" : "Pending"}<br>
                         ${escapeHtml(ex.ownerName)}: ${ex.ownerConfirmed ? "Confirmed" : "Pending"}
                       </td>
-                      <td>${statusBadge(ex.status)}</td>
+                      <td>${ex.status === "completed" ? `<span class="status-label status-completed">Exchange Completed</span>` : statusBadge(ex.status)}</td>
                       <td>
                         <div class="table-actions">
                           ${ex.status === "requested" && ex.direction === "incoming" ? `
@@ -946,6 +1013,9 @@
                           ` : ""}
                           ${ex.status === "requested" && ex.direction === "outgoing" ? `
                             <button type="button" class="btn btn-danger btn-sm" data-ex-cancel="${ex.id}">Cancel</button>
+                          ` : ""}
+                          ${ex.status === "accepted" ? `
+                            <button type="button" class="btn btn-secondary btn-sm" data-ex-delivery="${ex.id}">Delivery / Courier</button>
                           ` : ""}
                           ${ex.status === "accepted" && !iConfirmed ? `
                             <button type="button" class="btn btn-success btn-sm" data-ex-confirm="${ex.id}">Confirm Handover</button>
@@ -1031,8 +1101,143 @@
         } catch (err) { toast(err.message, "error"); }
       });
     });
+    els.viewRoot.querySelectorAll("[data-ex-delivery]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const item = exchanges.find(x => x.id === btn.dataset.exDelivery);
+        if (item) openDeliveryModal("exchange", item);
+      });
+    });
     els.viewRoot.querySelectorAll("[data-propose-ex]").forEach(btn => {
       btn.addEventListener("click", () => openProposeExchangeModal(btn.dataset.proposeEx, btn.dataset.proposeTitle));
+    });
+  }
+
+  async function renderSales() {
+    const data = await api("/api/sales");
+    const list = data.sales || [];
+
+    els.viewRoot.innerHTML = `
+      <div class="page-head">
+        <div>
+          <h1>Sale Requests</h1>
+          <p>Optional community book sales (demo records only). Book price and courier delivery charge are tracked separately; both buyer and seller confirm before Sale Completed.</p>
+        </div>
+      </div>
+
+      <section class="panel">
+        <div class="section-header"><h2>My Buy &amp; Sell Requests (${list.length})</h2></div>
+        ${list.length ? `
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Book</th><th>Role &amp; Partner</th><th>Price &amp; Courier</th><th>Confirmations</th><th>Status &amp; Delivery</th><th>Actions</th></tr></thead>
+              <tbody>
+                ${list.map(s => {
+                  const iAmBuyer = s.buyerId === state.user.id;
+                  const iConfirmed = iAmBuyer ? s.buyerConfirmed : s.sellerConfirmed;
+                  const otherName = iAmBuyer ? s.sellerName : s.buyerName;
+                  return `
+                    <tr>
+                      <td>
+                        <strong>${escapeHtml(s.bookTitle)}</strong>
+                        <div class="mono muted-text">${escapeHtml(s.copyCode)}</div>
+                        ${s.message ? `<div class="muted-text">"${escapeHtml(s.message)}"</div>` : ""}
+                      </td>
+                      <td>
+                        <strong>${escapeHtml(otherName)}</strong>
+                        <div class="muted-text">${iAmBuyer ? "Buying from seller" : "Selling to buyer"}</div>
+                      </td>
+                      <td class="num">
+                        <div>Book: <strong>${formatRupees(s.askingPrice)}</strong></div>
+                        <div class="muted-text">Courier: ${formatRupees(s.courierCharge)}</div>
+                      </td>
+                      <td class="muted-text">
+                        Buyer: ${s.buyerConfirmed ? "Confirmed" : "Pending"}<br>
+                        Seller: ${s.sellerConfirmed ? "Confirmed" : "Pending"}
+                      </td>
+                      <td>
+                        ${s.status === "completed" ? `<span class="status-label status-completed">Sale Completed</span>` : statusBadge(s.status)}
+                        ${["accepted", "completed"].includes(s.status) ? `
+                          <div class="muted-text" style="margin-top:4px;">${escapeHtml(deliveryMethodLabel(s.deliveryMethod))} · ${escapeHtml(deliveryStatusLabel(s.deliveryStatus))}</div>
+                          ${s.deliveryAddressPrivate ? `<div class="privacy-box"><strong>Private Address:</strong> ${escapeHtml(s.deliveryAddressPrivate)}</div>` : ""}
+                        ` : ""}
+                      </td>
+                      <td>
+                        <div class="table-actions">
+                          ${s.status === "requested" && !iAmBuyer ? `
+                            <button type="button" class="btn btn-primary btn-sm" data-sale-accept="${s.id}">Accept</button>
+                            <button type="button" class="btn btn-danger btn-sm" data-sale-reject="${s.id}">Reject</button>
+                          ` : ""}
+                          ${s.status === "requested" && iAmBuyer ? `
+                            <button type="button" class="btn btn-danger btn-sm" data-sale-cancel="${s.id}">Cancel</button>
+                          ` : ""}
+                          ${s.status === "accepted" ? `
+                            <button type="button" class="btn btn-secondary btn-sm" data-sale-delivery="${s.id}">Delivery / Courier</button>
+                          ` : ""}
+                          ${s.status === "accepted" && !iConfirmed ? `
+                            <button type="button" class="btn btn-success btn-sm" data-sale-confirm="${s.id}">Confirm Agreement</button>
+                          ` : ""}
+                          ${s.status === "accepted" && iConfirmed ? `<span class="muted-text">Waiting for partner</span>` : ""}
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        ` : `<div class="empty-state"><h3>No sale requests yet.</h3><p>List a book with "Available for Sale" or browse Community Books to send a buy request.</p></div>`}
+      </section>
+    `;
+
+    els.viewRoot.querySelectorAll("[data-sale-accept]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        try {
+          await api(`/api/sales/${btn.dataset.saleAccept}/respond`, {
+            method: "PATCH",
+            body: JSON.stringify({ action: "accept" })
+          });
+          toast("Sale request accepted! Arrange Mutual Pickup or Courier Delivery.", "success");
+          renderCurrentView();
+        } catch (err) { toast(err.message, "error"); }
+      });
+    });
+    els.viewRoot.querySelectorAll("[data-sale-reject]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const ok = await confirmDialog("Reject sale request?", "The book will stay available.");
+        if (!ok) return;
+        try {
+          await api(`/api/sales/${btn.dataset.saleReject}/respond`, {
+            method: "PATCH",
+            body: JSON.stringify({ action: "reject" })
+          });
+          toast("Sale request rejected.", "success");
+          renderCurrentView();
+        } catch (err) { toast(err.message, "error"); }
+      });
+    });
+    els.viewRoot.querySelectorAll("[data-sale-cancel]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        try {
+          await api(`/api/sales/${btn.dataset.saleCancel}/cancel`, { method: "PATCH" });
+          toast("Sale request cancelled.", "success");
+          renderCurrentView();
+        } catch (err) { toast(err.message, "error"); }
+      });
+    });
+    els.viewRoot.querySelectorAll("[data-sale-delivery]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const item = list.find(x => x.id === btn.dataset.saleDelivery);
+        if (item) openDeliveryModal("sale", item);
+      });
+    });
+    els.viewRoot.querySelectorAll("[data-sale-confirm]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        try {
+          const res = await api(`/api/sales/${btn.dataset.saleConfirm}/complete`, { method: "PATCH" });
+          toast(res.message || "Sale agreement saved!", "success");
+          renderCurrentView();
+        } catch (err) { toast(err.message, "error"); }
+      });
     });
   }
 
@@ -1360,6 +1565,57 @@
     });
   }
 
+  function localityFieldHtml(selectedLocality = "") {
+    const isPreset = SHIVAMOGGA_LOCALITIES.includes(selectedLocality);
+    const selectVal = isPreset ? selectedLocality : (selectedLocality ? "__other__" : SHIVAMOGGA_LOCALITIES[0]);
+    const customVal = isPreset ? "" : selectedLocality;
+    return `
+      <div class="field-row-2">
+        <div class="field">
+          <label>City</label>
+          <input name="city" maxlength="60" value="Shivamogga">
+        </div>
+        <div class="field">
+          <label>Locality (No exact home address)</label>
+          <select name="localitySelect" id="modal-locality-select">
+            ${SHIVAMOGGA_LOCALITIES.map(loc => `<option value="${escapeHtml(loc)}" ${selectVal === loc ? "selected" : ""}>${escapeHtml(loc)}</option>`).join("")}
+            <option value="__other__" ${selectVal === "__other__" ? "selected" : ""}>Other locality...</option>
+          </select>
+        </div>
+      </div>
+      <div class="field ${selectVal === "__other__" ? "" : "hidden"}" id="modal-locality-custom-wrap">
+        <label>Enter Locality Name</label>
+        <input name="localityCustom" id="modal-locality-custom" maxlength="80" value="${escapeHtml(customVal)}" placeholder="e.g. Tilak Nagar">
+      </div>
+    `;
+  }
+
+  function wireListingFormHelpers(form) {
+    const locSelect = form.querySelector("#modal-locality-select");
+    const locCustomWrap = form.querySelector("#modal-locality-custom-wrap");
+    if (locSelect && locCustomWrap) {
+      locSelect.addEventListener("change", () => {
+        locCustomWrap.classList.toggle("hidden", locSelect.value !== "__other__");
+      });
+    }
+    const saleCheck = form.querySelector('[name="opt_sale"]');
+    const priceWrap = form.querySelector("#modal-sale-price-wrap");
+    if (saleCheck && priceWrap) {
+      saleCheck.addEventListener("change", () => {
+        priceWrap.classList.toggle("hidden", !saleCheck.checked);
+      });
+    }
+  }
+
+  function getSelectedLocality(form, fallback = "") {
+    const sel = form.querySelector("#modal-locality-select");
+    if (!sel) return fallback;
+    if (sel.value === "__other__") {
+      return (form.querySelector("#modal-locality-custom")?.value || "").trim() || fallback;
+    }
+    return sel.value || fallback;
+  }
+
   async function openAddBookModal({ forceLibrary = false, libraryId = "" } = {}) {
     const isAdmin = state.user?.role === "admin";
     const asLibrary = isAdmin && forceLibrary;
@@ -1410,8 +1666,8 @@
             </div>
           ` : `
             <div class="field">
-              <label>Area / Locality</label>
-              <input name="locality" value="${escapeHtml(state.user?.locality || "Vidyanagar")}">
+              <label>Preferred Public Handover Spot</label>
+              <input name="preferredHandoverLocation" maxlength="120" value="${escapeHtml(state.user?.preferredHandoverLocation || "")}" placeholder="e.g. Vidya Nagar Bus Stop">
             </div>
           `}
         </div>
@@ -1421,13 +1677,26 @@
             <input name="shelfLocation" maxlength="80" placeholder="e.g. Fiction · Rack A2">
           </div>
         ` : `
+          ${localityFieldHtml(state.user?.locality || "Vidya Nagar")}
           <div class="field">
             <label>Sharing Options</label>
             <div class="checkbox-row">
-              <label class="checkbox-item"><input type="checkbox" name="opt_borrow" checked> Borrow</label>
-              <label class="checkbox-item"><input type="checkbox" name="opt_exchange" checked> Exchange</label>
-              <label class="checkbox-item"><input type="checkbox" name="opt_donate"> Donate</label>
+              <label class="checkbox-item"><input type="checkbox" name="opt_borrow" checked> Available for Borrowing</label>
+              <label class="checkbox-item"><input type="checkbox" name="opt_exchange" checked> Available for Exchange</label>
+              <label class="checkbox-item"><input type="checkbox" name="opt_sale"> Available for Sale</label>
             </div>
+          </div>
+          <div class="field hidden" id="modal-sale-price-wrap">
+            <label>Asking Price (₹) — shown separately from delivery charge</label>
+            <input name="askingPrice" type="number" min="0" max="50000" step="1" placeholder="e.g. 250">
+          </div>
+          <div class="field">
+            <label>Delivery Options</label>
+            <div class="checkbox-row">
+              <label class="checkbox-item"><input type="checkbox" name="del_pickup" checked> Mutual Pickup</label>
+              <label class="checkbox-item"><input type="checkbox" name="del_courier" checked> Courier Delivery</label>
+            </div>
+            <span class="field-help">Exact delivery address is only shared privately after a request is accepted.</span>
           </div>
         `}
         <div class="field">
@@ -1441,14 +1710,24 @@
       </form>
     `);
 
-    document.getElementById("add-book-form").addEventListener("submit", async e => {
+    const form = document.getElementById("add-book-form");
+    wireListingFormHelpers(form);
+
+    form.addEventListener("submit", async e => {
       e.preventDefault();
       const fd = new FormData(e.target);
       const sharingOptions = [];
+      const deliveryOptions = [];
+      let askingPrice = 0;
       if (!asLibrary) {
-        if (e.target.querySelector('[name="opt_borrow"]').checked) sharingOptions.push("borrow");
-        if (e.target.querySelector('[name="opt_exchange"]').checked) sharingOptions.push("exchange");
-        if (e.target.querySelector('[name="opt_donate"]').checked) sharingOptions.push("donate");
+        if (form.querySelector('[name="opt_borrow"]').checked) sharingOptions.push("borrow");
+        if (form.querySelector('[name="opt_exchange"]').checked) sharingOptions.push("exchange");
+        if (form.querySelector('[name="opt_sale"]').checked) {
+          sharingOptions.push("sale");
+          askingPrice = Math.max(0, Math.round(Number(fd.get("askingPrice")) || 0));
+        }
+        if (form.querySelector('[name="del_pickup"]').checked) deliveryOptions.push("mutual_pickup");
+        if (form.querySelector('[name="del_courier"]').checked) deliveryOptions.push("courier");
       }
       try {
         await api("/api/books", {
@@ -1463,9 +1742,12 @@
             schoolId: fd.get("schoolId") || "",
             copyCount: Number(fd.get("copyCount")) || 1,
             shelfLocation: fd.get("shelfLocation") || "",
-            locality: fd.get("locality") || state.user?.locality || "",
-            city: state.user?.city || "Shivamogga",
-            sharingOptions: sharingOptions.length ? sharingOptions : ["borrow"]
+            city: asLibrary ? "Shivamogga" : (fd.get("city") || "Shivamogga"),
+            locality: asLibrary ? "" : getSelectedLocality(form, state.user?.locality || "Vidya Nagar"),
+            preferredHandoverLocation: fd.get("preferredHandoverLocation") || "",
+            sharingOptions: sharingOptions.length ? sharingOptions : ["borrow"],
+            askingPrice,
+            deliveryOptions: deliveryOptions.length ? deliveryOptions : ["mutual_pickup"]
           })
         });
         closeModal();
@@ -1476,6 +1758,10 @@
   }
 
   function openEditBookModal(book) {
+    const isCommunity = book.sourceType === "community";
+    const opts = Array.isArray(book.sharingOptions) ? book.sharingOptions : ["borrow"];
+    const dOpts = Array.isArray(book.deliveryOptions) && book.deliveryOptions.length ? book.deliveryOptions : ["mutual_pickup"];
+
     openModal(`Edit Book — ${book.title}`, `
       <form id="edit-book-form">
         <div class="field">
@@ -1494,6 +1780,40 @@
             </select>
           </div>
         </div>
+        ${isCommunity ? `
+          <div class="field-row-2">
+            <div class="field">
+              <label>Condition</label>
+              <select name="condition">
+                ${["New", "Like New", "Good", "Fair"].map(c => `<option value="${c}" ${book.condition === c ? "selected" : ""}>${c}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label>Preferred Public Handover Spot</label>
+              <input name="preferredHandoverLocation" maxlength="120" value="${escapeHtml(book.preferredHandoverLocation || "")}">
+            </div>
+          </div>
+          ${localityFieldHtml(book.locality || state.user?.locality || "Vidya Nagar")}
+          <div class="field">
+            <label>Sharing Options</label>
+            <div class="checkbox-row">
+              <label class="checkbox-item"><input type="checkbox" name="opt_borrow" ${opts.includes("borrow") ? "checked" : ""}> Available for Borrowing</label>
+              <label class="checkbox-item"><input type="checkbox" name="opt_exchange" ${opts.includes("exchange") ? "checked" : ""}> Available for Exchange</label>
+              <label class="checkbox-item"><input type="checkbox" name="opt_sale" ${opts.includes("sale") ? "checked" : ""}> Available for Sale</label>
+            </div>
+          </div>
+          <div class="field ${opts.includes("sale") ? "" : "hidden"}" id="modal-sale-price-wrap">
+            <label>Asking Price (₹)</label>
+            <input name="askingPrice" type="number" min="0" max="50000" step="1" value="${book.askingPrice || 0}">
+          </div>
+          <div class="field">
+            <label>Delivery Options</label>
+            <div class="checkbox-row">
+              <label class="checkbox-item"><input type="checkbox" name="del_pickup" ${dOpts.includes("mutual_pickup") ? "checked" : ""}> Mutual Pickup</label>
+              <label class="checkbox-item"><input type="checkbox" name="del_courier" ${dOpts.includes("courier") ? "checked" : ""}> Courier Delivery</label>
+            </div>
+          </div>
+        ` : ""}
         <div class="field">
           <label>Description</label>
           <textarea name="description" maxlength="500">${escapeHtml(book.description || "")}</textarea>
@@ -1504,21 +1824,190 @@
         </div>
       </form>
     `);
-    document.getElementById("edit-book-form").addEventListener("submit", async e => {
+
+    const form = document.getElementById("edit-book-form");
+    wireListingFormHelpers(form);
+
+    form.addEventListener("submit", async e => {
       e.preventDefault();
       const fd = new FormData(e.target);
+      const payload = {
+        title: fd.get("title"),
+        author: fd.get("author"),
+        category: fd.get("category"),
+        description: fd.get("description")
+      };
+      if (isCommunity) {
+        const sharingOptions = [];
+        const deliveryOptions = [];
+        if (form.querySelector('[name="opt_borrow"]').checked) sharingOptions.push("borrow");
+        if (form.querySelector('[name="opt_exchange"]').checked) sharingOptions.push("exchange");
+        if (form.querySelector('[name="opt_sale"]').checked) sharingOptions.push("sale");
+        if (form.querySelector('[name="del_pickup"]').checked) deliveryOptions.push("mutual_pickup");
+        if (form.querySelector('[name="del_courier"]').checked) deliveryOptions.push("courier");
+        payload.condition = fd.get("condition");
+        payload.city = fd.get("city") || "Shivamogga";
+        payload.locality = getSelectedLocality(form, book.locality || "");
+        payload.preferredHandoverLocation = fd.get("preferredHandoverLocation") || "";
+        payload.sharingOptions = sharingOptions.length ? sharingOptions : ["borrow"];
+        payload.askingPrice = sharingOptions.includes("sale") ? Math.max(0, Math.round(Number(fd.get("askingPrice")) || 0)) : 0;
+        payload.deliveryOptions = deliveryOptions.length ? deliveryOptions : ["mutual_pickup"];
+      }
       try {
         await api(`/api/books/${book.id}`, {
           method: "PATCH",
-          body: JSON.stringify({
-            title: fd.get("title"),
-            author: fd.get("author"),
-            category: fd.get("category"),
-            description: fd.get("description")
-          })
+          body: JSON.stringify(payload)
         });
         closeModal();
         toast("Book updated.", "success");
+        renderCurrentView();
+      } catch (err) { toast(err.message, "error"); }
+    });
+  }
+
+  function openRequestSaleModal(copyId, bookTitle, askingPrice) {
+    openModal(`Request to Buy "${bookTitle}"`, `
+      <form id="sale-req-form">
+        <div class="info-box" style="margin-bottom:14px;">
+          <strong>Book Asking Price:</strong> ${formatRupees(askingPrice)}<br>
+          <span class="muted-text">Optional courier delivery charge is agreed separately after the seller accepts. No real online payment is made in this demo.</span>
+        </div>
+        <div class="field">
+          <label>Message to Seller (optional)</label>
+          <textarea name="message" maxlength="250" placeholder="e.g. Interested to buy via Mutual Pickup or Courier Delivery."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Send Buy Request</button>
+        </div>
+      </form>
+    `);
+    document.getElementById("sale-req-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      try {
+        await api("/api/sales", {
+          method: "POST",
+          body: JSON.stringify({ copyId, message: fd.get("message") })
+        });
+        closeModal();
+        toast("Buy request sent!", "success");
+        navigate("sales");
+      } catch (err) { toast(err.message, "error"); }
+    });
+  }
+
+  function openDeliveryModal(kind, item) {
+    const endpoint = kind === "borrowing"
+      ? `/api/borrowings/${item.id}/delivery`
+      : kind === "exchange"
+        ? `/api/exchanges/${item.id}/delivery`
+        : `/api/sales/${item.id}/delivery`;
+    const titleLabel = kind === "borrowing"
+      ? `Delivery / Courier — ${item.bookTitle}`
+      : kind === "exchange"
+        ? `Delivery / Courier — ${item.offeredBookTitle} ↔ ${item.targetBookTitle}`
+        : `Delivery / Courier — ${item.bookTitle}`;
+
+    openModal(titleLabel, `
+      <form id="delivery-form">
+        <div class="info-box" style="margin-bottom:14px;">
+          <strong>Privacy Notice:</strong> Exact delivery addresses entered below are visible <em>only</em> to the participants of this transaction and Admin—never on public listings.
+        </div>
+        <div class="field-row-2">
+          <div class="field">
+            <label>Handover / Delivery Option</label>
+            <select name="deliveryMethod">
+              <option value="mutual_pickup" ${item.deliveryMethod === "mutual_pickup" || !item.deliveryMethod ? "selected" : ""}>Mutual Pickup</option>
+              <option value="courier" ${item.deliveryMethod === "courier" ? "selected" : ""}>Courier Delivery</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Delivery Status</label>
+            <select name="deliveryStatus">
+              <option value="arrangement_pending" ${item.deliveryStatus === "arrangement_pending" ? "selected" : ""}>Delivery Arrangement Pending</option>
+              <option value="ready_for_dispatch" ${item.deliveryStatus === "ready_for_dispatch" ? "selected" : ""}>Ready for Dispatch</option>
+              <option value="dispatched" ${item.deliveryStatus === "dispatched" ? "selected" : ""}>Dispatched</option>
+              <option value="delivered" ${item.deliveryStatus === "delivered" ? "selected" : ""}>Delivered</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row-2">
+          <div class="field">
+            <label>Agreed Courier Charge (₹ demo record)</label>
+            <input name="courierCharge" type="number" min="0" max="50000" step="1" value="${item.courierCharge || 0}">
+          </div>
+          <div class="field" style="display:flex; align-items:flex-end; padding-bottom:8px;">
+            <label class="checkbox-item">
+              <input type="checkbox" name="courierChargeAgreed" ${item.courierChargeAgreed ? "checked" : ""}>
+              Courier charge agreed by both sides
+            </label>
+          </div>
+        </div>
+        ${kind === "borrowing" ? `
+          <div class="field-row-2">
+            <div class="field">
+              <label>Who Pays Return Courier?</label>
+              <select name="returnCourierPaidBy">
+                <option value="borrower" ${item.returnCourierPaidBy === "borrower" ? "selected" : ""}>Borrower pays return courier</option>
+                <option value="owner" ${item.returnCourierPaidBy === "owner" ? "selected" : ""}>Owner pays return courier</option>
+                <option value="split" ${item.returnCourierPaidBy === "split" ? "selected" : ""}>Split 50/50</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Return Arrangement Note</label>
+              <input name="returnArrangement" maxlength="200" value="${escapeHtml(item.returnArrangement || "")}" placeholder="e.g. Return via local courier or pickup">
+            </div>
+          </div>
+        ` : ""}
+        ${kind === "exchange" ? `
+          <div class="field">
+            <label>Exchange Delivery Charge Split</label>
+            <select name="exchangeDeliverySplit">
+              <option value="each_pays_own" ${item.exchangeDeliverySplit === "each_pays_own" ? "selected" : ""}>Each pays their own shipment</option>
+              <option value="requester_pays_both" ${item.exchangeDeliverySplit === "requester_pays_both" ? "selected" : ""}>Requester pays both ways</option>
+              <option value="owner_pays_both" ${item.exchangeDeliverySplit === "owner_pays_both" ? "selected" : ""}>Owner pays both ways</option>
+              <option value="split" ${item.exchangeDeliverySplit === "split" ? "selected" : ""}>Split 50/50</option>
+            </select>
+          </div>
+        ` : ""}
+        <div class="field">
+          <label>Private Delivery Address (only for participants &amp; Admin)</label>
+          <textarea name="deliveryAddressPrivate" maxlength="260" placeholder="Enter exact address only if using Courier Delivery.">${escapeHtml(item.deliveryAddressPrivate || "")}</textarea>
+        </div>
+        <div class="field">
+          <label>Delivery / Pickup Notes (optional)</label>
+          <input name="deliveryNotes" maxlength="260" value="${escapeHtml(item.deliveryNotes || "")}" placeholder="e.g. Dispatch scheduled for tomorrow morning">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Delivery Details</button>
+        </div>
+      </form>
+    `);
+
+    document.getElementById("delivery-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = {
+        deliveryMethod: fd.get("deliveryMethod"),
+        deliveryStatus: fd.get("deliveryStatus"),
+        courierCharge: Math.max(0, Math.round(Number(fd.get("courierCharge")) || 0)),
+        courierChargeAgreed: e.target.querySelector('[name="courierChargeAgreed"]').checked,
+        deliveryAddressPrivate: fd.get("deliveryAddressPrivate"),
+        deliveryNotes: fd.get("deliveryNotes")
+      };
+      if (kind === "borrowing") {
+        payload.returnCourierPaidBy = fd.get("returnCourierPaidBy");
+        payload.returnArrangement = fd.get("returnArrangement");
+      }
+      if (kind === "exchange") {
+        payload.exchangeDeliverySplit = fd.get("exchangeDeliverySplit");
+      }
+      try {
+        await api(endpoint, { method: "PATCH", body: JSON.stringify(payload) });
+        closeModal();
+        toast("Delivery details updated!", "success");
         renderCurrentView();
       } catch (err) { toast(err.message, "error"); }
     });

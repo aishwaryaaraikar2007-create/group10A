@@ -8,6 +8,9 @@ window.OpenShelfAdminViews = (function () {
     roleLabel,
     ageGroupLabel,
     paymentMethodLabel,
+    formatRupees,
+    deliveryMethodLabel,
+    deliveryStatusLabel,
     downloadCsv,
     libraryPhoto
   } = window.OpenShelfAPI;
@@ -116,7 +119,7 @@ window.OpenShelfAdminViews = (function () {
     document.getElementById("admin-reset-demo-btn").addEventListener("click", async () => {
       const ok = await ctx.confirm(
         "Reset demonstration data?",
-        "This will restore the 3 demo accounts (Admin, Member 1, Member 2) and the 2 Shivamogga public libraries with empty book catalogues and zero transaction records."
+        "This will restore the 3 demo accounts (Admin, Member 1, Member 2), the 2 Shivamogga public libraries with 5 demo books each (10 total), and zero community listings, borrowing, exchange, sale, donation, or membership records."
       );
       if (!ok) return;
       try {
@@ -536,7 +539,10 @@ window.OpenShelfAdminViews = (function () {
                   </td>
                   <td>${escapeHtml(b.ownerName)}</td>
                   <td>${escapeHtml(b.generalLocation || "Shivamogga")}</td>
-                  <td>${escapeHtml((b.sharingOptions || ["borrow"]).join(", "))}</td>
+                  <td>
+                    ${escapeHtml((b.sharingOptions || ["borrow"]).join(", "))}
+                    ${b.askingPrice > 0 ? `<div class="muted-text">Price: ${formatRupees(b.askingPrice)}</div>` : ""}
+                  </td>
                   <td>${statusBadge(b.status)}</td>
                   <td>
                     <button type="button" class="btn btn-danger btn-sm" data-del-com-book="${escapeHtml(b.id)}" data-title="${escapeHtml(b.title)}">Remove</button>
@@ -930,6 +936,68 @@ window.OpenShelfAdminViews = (function () {
     });
   }
 
+  async function renderAdminSales(ctx) {
+    const data = await api("/api/sales");
+    const list = data.sales || [];
+
+    ctx.root.innerHTML = `
+      <div class="page-head">
+        <div>
+          <h1>Community Sale Records</h1>
+          <p>Demo records of member-to-member book sales. Book price and courier charge are tracked separately; no real payments occur.</p>
+        </div>
+      </div>
+
+      <section class="panel">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Book</th><th>Buyer &amp; Seller</th><th>Price &amp; Courier</th><th>Delivery</th><th>Confirmations</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              ${list.map(s => `
+                <tr>
+                  <td>
+                    <strong>${escapeHtml(s.bookTitle)}</strong>
+                    <div class="mono muted-text">${escapeHtml(s.copyCode)}</div>
+                  </td>
+                  <td>${escapeHtml(s.buyerName)} ← ${escapeHtml(s.sellerName)}</td>
+                  <td class="num">
+                    <div>Book: <strong>${formatRupees(s.askingPrice)}</strong></div>
+                    <div class="muted-text">Courier: ${formatRupees(s.courierCharge)}</div>
+                  </td>
+                  <td>
+                    <div>${escapeHtml(deliveryMethodLabel(s.deliveryMethod))}</div>
+                    <div class="muted-text">${escapeHtml(deliveryStatusLabel(s.deliveryStatus))}</div>
+                    ${s.deliveryAddressPrivate ? `<div class="privacy-box"><strong>Private Address:</strong> ${escapeHtml(s.deliveryAddressPrivate)}</div>` : ""}
+                  </td>
+                  <td class="muted-text">
+                    Buyer: ${s.buyerConfirmed ? "Yes" : "Pending"}<br>
+                    Seller: ${s.sellerConfirmed ? "Yes" : "Pending"}
+                  </td>
+                  <td>${s.status === "completed" ? `<span class="status-label status-completed">Sale Completed</span>` : statusBadge(s.status)}</td>
+                  <td>
+                    ${s.status === "accepted" ? `<button type="button" class="btn btn-success btn-sm" data-sale-finalize="${s.id}">Finalize Sale</button>` : "—"}
+                  </td>
+                </tr>
+              `).join("") || `<tr><td colspan="7" class="muted-text">No sale requests yet.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    `;
+
+    ctx.root.querySelectorAll("[data-sale-finalize]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const ok = await ctx.confirm("Finalize this sale?", "Ownership will transfer to the buyer and mark Sale Completed.");
+        if (!ok) return;
+        try {
+          await api(`/api/sales/${btn.dataset.saleFinalize}/complete`, { method: "PATCH" });
+          ctx.toast("Sale finalized and ownership transferred.", "success");
+          ctx.renderCurrentView();
+        } catch (err) { ctx.toast(err.message, "error"); }
+      });
+    });
+  }
+
   return {
     renderAdminDashboard,
     renderAdminLibraries,
@@ -937,6 +1005,7 @@ window.OpenShelfAdminViews = (function () {
     renderAdminBorrowing,
     renderAdminCommunityBooks,
     renderAdminExchanges,
+    renderAdminSales,
     renderAdminDonations,
     renderAdminMemberships,
     renderAdminMembers,

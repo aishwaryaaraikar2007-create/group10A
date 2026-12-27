@@ -66,21 +66,73 @@ window.OpenShelfAPI = (function () {
     submitted: "Submitted",
     pending_approval: "Pending Approval",
     pending_verification: "Pending Verification",
-    pending: "Pending",
+    pending: "Request Pending",
     verified: "Verified",
-    approved: "Approved",
+    approved: "Request Accepted",
     rejected: "Rejected",
     added_to_catalogue: "Added to Catalogue",
-    requested: "Requested",
-    return_requested: "Return Requested",
+    requested: "Request Pending",
+    return_requested: "Return Pending",
     returned: "Returned",
     cancelled: "Cancelled",
-    accepted: "Accepted",
+    accepted: "Request Accepted",
     completed: "Completed",
+    arrangement_pending: "Delivery Arrangement Pending",
+    ready_for_dispatch: "Ready for Dispatch",
+    dispatched: "Dispatched",
+    delivered: "Delivered",
     overdue: "Overdue",
     active: "Active",
     suspended: "Suspended"
   };
+
+  const SHIVAMOGGA_LOCALITIES = [
+    "Durgigudi",
+    "Vidya Nagar",
+    "Vinoba Nagar",
+    "Kuvempu Nagar",
+    "B.H. Road",
+    "Gandhi Nagar",
+    "Gopala",
+    "Jayanagar"
+  ];
+
+  function formatRupees(amount) {
+    const n = Number(amount);
+    if (!Number.isFinite(n) || n <= 0) return "₹0";
+    return `₹${Math.round(n).toLocaleString("en-IN")}`;
+  }
+
+  function deliveryMethodLabel(method) {
+    if (method === "courier") return "Courier Delivery";
+    if (method === "mutual_pickup") return "Mutual Pickup";
+    return "Not selected yet";
+  }
+
+  function deliveryStatusLabel(status) {
+    if (status === "ready_for_dispatch") return "Ready for Dispatch";
+    if (status === "dispatched") return "Dispatched";
+    if (status === "delivered") return "Delivered";
+    return "Delivery Arrangement Pending";
+  }
+
+  function deliveryOptionsLabel(options = []) {
+    const list = Array.isArray(options) && options.length ? options : ["mutual_pickup"];
+    return list.map(o => deliveryMethodLabel(o)).join(" · ");
+  }
+
+  function returnPayerLabel(payer) {
+    if (payer === "owner") return "Owner pays return courier";
+    if (payer === "split") return "Split 50/50";
+    return "Borrower pays return courier";
+  }
+
+  function exchangeSplitLabel(split) {
+    if (split === "requester_pays_both") return "Requester pays both ways";
+    if (split === "owner_pays_both") return "Owner pays both ways";
+    if (split === "split") return "Split 50/50";
+    return "Each pays their own shipment";
+  }
 
   function statusBadge(status, isOverdue = false) {
     const effective = isOverdue ? "overdue" : (status || "pending");
@@ -186,7 +238,7 @@ window.OpenShelfAPI = (function () {
   }
 
   function sharingLabel(options = []) {
-    const map = { borrow: "Borrow", exchange: "Exchange", donate: "Donate" };
+    const map = { borrow: "Borrow", exchange: "Exchange", sale: "Sale", donate: "Donate" };
     const list = Array.isArray(options) && options.length ? options : ["borrow"];
     return list.map(o => map[o] || o).join(" · ");
   }
@@ -226,6 +278,13 @@ window.OpenShelfAPI = (function () {
     ageGroupLabel,
     paymentMethodLabel,
     sharingLabel,
+    SHIVAMOGGA_LOCALITIES,
+    formatRupees,
+    deliveryMethodLabel,
+    deliveryStatusLabel,
+    deliveryOptionsLabel,
+    returnPayerLabel,
+    exchangeSplitLabel,
     downloadCsv
   };
 })();

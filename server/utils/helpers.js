@@ -3,7 +3,21 @@ const { readCollection, writeCollection } = require("../dataStore");
 
 const BOOK_CONDITIONS = ["New", "Like New", "Good", "Fair"];
 const USER_ROLES = ["admin", "member"];
-const SHARING_OPTIONS = ["borrow", "exchange", "donate"];
+const SHARING_OPTIONS = ["borrow", "exchange", "donate", "sale"];
+const DELIVERY_OPTIONS = ["mutual_pickup", "courier"];
+const DELIVERY_STATUSES = ["arrangement_pending", "ready_for_dispatch", "dispatched", "delivered"];
+const RETURN_COURIER_PAYERS = ["borrower", "owner", "split"];
+const EXCHANGE_CHARGE_SPLITS = ["each_pays_own", "requester_pays_both", "owner_pays_both", "split"];
+const SHIVAMOGGA_LOCALITIES = [
+  "Durgigudi",
+  "Vidya Nagar",
+  "Vinoba Nagar",
+  "Kuvempu Nagar",
+  "B.H. Road",
+  "Gandhi Nagar",
+  "Gopala",
+  "Jayanagar"
+];
 const AGE_GROUPS = ["school_student", "college_student", "adult"];
 const PAYMENT_METHODS = ["seva_sindhu", "library_counter"];
 const CATEGORIES = [
@@ -41,9 +55,41 @@ function normalizeSharingOptions(input, ownerType = "community") {
   return valid.length ? Array.from(new Set(valid)) : ["borrow"];
 }
 
+function normalizeDeliveryOptions(input, ownerType = "community") {
+  if (ownerType === "school") return ["mutual_pickup"];
+  const list = Array.isArray(input) ? input : [];
+  const valid = list.filter(opt => DELIVERY_OPTIONS.includes(opt));
+  return valid.length ? Array.from(new Set(valid)) : ["mutual_pickup", "courier"];
+}
+
+function normalizePrice(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num) || num < 0) return 0;
+  return Math.min(50000, Math.round(num * 100) / 100);
+}
+
 function formatGeneralLocation(city, locality) {
-  const parts = [locality, city].map(s => (s || "").trim()).filter(Boolean);
-  return parts.length ? parts.join(", ") : "Shivamogga";
+  const cleanCity = (city || "Shivamogga").trim() || "Shivamogga";
+  const cleanLoc = (locality || "").trim();
+  return cleanLoc ? `${cleanLoc}, ${cleanCity}` : cleanCity;
+}
+
+function sanitizeDeliveryForViewer(record, isParticipant) {
+  const method = DELIVERY_OPTIONS.includes(record?.deliveryMethod) ? record.deliveryMethod : "";
+  const status = DELIVERY_STATUSES.includes(record?.deliveryStatus) ? record.deliveryStatus : "arrangement_pending";
+  return {
+    deliveryMethod: method,
+    deliveryStatus: status,
+    courierCharge: normalizePrice(record?.courierCharge || 0),
+    courierChargeAgreed: Boolean(record?.courierChargeAgreed),
+    deliveryNotes: isParticipant ? (record?.deliveryNotes || "") : "",
+    deliveryAddressPrivate: isParticipant ? (record?.deliveryAddressPrivate || "") : "",
+    returnArrangement: isParticipant ? (record?.returnArrangement || "") : "",
+    returnCourierPaidBy: RETURN_COURIER_PAYERS.includes(record?.returnCourierPaidBy) ? record.returnCourierPaidBy : "borrower",
+    exchangeDeliverySplit: EXCHANGE_CHARGE_SPLITS.includes(record?.exchangeDeliverySplit) ? record.exchangeDeliverySplit : "each_pays_own",
+    dispatchedAt: record?.dispatchedAt || null,
+    deliveredAt: record?.deliveredAt || null
+  };
 }
 
 function publicUser(user, includePrivate = false) {
@@ -53,7 +99,7 @@ function publicUser(user, includePrivate = false) {
     name: user.name,
     email: user.email,
     role: user.role === "admin" ? "admin" : "member",
-    city: user.city || "",
+    city: user.city || "Shivamogga",
     locality: user.locality || "",
     generalLocation: formatGeneralLocation(user.city, user.locality),
     preferredHandoverLocation: user.preferredHandoverLocation || "",
@@ -151,6 +197,7 @@ function paymentMethodLabel(method) {
   return "In-person at Library Counter";
 }
 
+// Public-safe copy enrichment — NEVER exposes private residential/delivery addresses
 function enrichCopy(copy, book, usersMap, schoolsMap, borrowingsMap) {
   const owner = copy.ownerId ? usersMap.get(copy.ownerId) : null;
   const holder = copy.currentHolderId ? usersMap.get(copy.currentHolderId) : null;
@@ -159,12 +206,20 @@ function enrichCopy(copy, book, usersMap, schoolsMap, borrowingsMap) {
   const activeBorrowing = copy.activeBorrowingId ? borrowingsMap.get(copy.activeBorrowingId) : null;
 
   const isLibrary = copy.ownerType === "school";
-  const generalLocation = isLibrary
-    ? (library ? `${library.locality}, ${library.city}` : "Shivamogga")
-    : formatGeneralLocation(copy.city || owner?.city, copy.locality || owner?.locality);
+  const city = isLibrary ? (library?.city || "Shivamogga") : (copy.city || owner?.city || "Shivamogga");
+  const locality = isLibrary ? (library?.locality || "") : (copy.locality || owner?.locality || "");
+  const generalLocation = formatGeneralLocation(city, locality);
+  const sharingOptions = normalizeSharingOptions(copy.sharingOptions || (copy.exchangeable ? ["borrow", "exchange"] : ["borrow"]), copy.ownerType);
+  const deliveryOptions = normalizeDeliveryOptions(copy.deliveryOptions, copy.ownerType);
+  const askingPrice = !isLibrary && sharingOptions.includes("sale") ? normalizePrice(copy.askingPrice || 0) : 0;
 
   return {
     ...copy,
+    city,
+    locality,
+    sharingOptions,
+    deliveryOptions,
+    askingPrice,
     bookTitle: book?.title || "Untitled Book",
     bookAuthor: book?.author || "Unknown Author",
     bookCategory: book?.category || "General",
@@ -179,7 +234,7 @@ function enrichCopy(copy, book, usersMap, schoolsMap, borrowingsMap) {
     generalLocation,
     preferredHandoverLocation: isLibrary
       ? (library ? `${library.name} Counter` : "Public Library Counter")
-      : (copy.preferredHandoverLocation || owner?.preferredHandoverLocation || "Public handover spot agreed after acceptance"),
+      : (copy.preferredHandoverLocation || owner?.preferredHandoverLocation || "Agreed after request acceptance"),
     currentHolderName: holder?.name || (isLibrary ? (library?.name || "Public Library") : (owner?.name || "Owner")),
     donatedByName: donor?.name || null,
     dueDate: activeBorrowing && isBorrowingActive(activeBorrowing) ? activeBorrowing.dueDate : null,
@@ -205,6 +260,9 @@ function enrichBookWithCopies(book, allCopies, usersMap, schoolsMap, borrowingsM
   const allSharingOptions = Array.from(
     new Set(bookCopies.flatMap(c => Array.isArray(c.sharingOptions) ? c.sharingOptions : ["borrow"]))
   );
+  const allDeliveryOptions = Array.from(
+    new Set(bookCopies.flatMap(c => Array.isArray(c.deliveryOptions) ? c.deliveryOptions : ["mutual_pickup"]))
+  );
 
   const overallStatus = availableCopies > 0
     ? "available"
@@ -222,9 +280,13 @@ function enrichBookWithCopies(book, allCopies, usersMap, schoolsMap, borrowingsM
     borrowedCopies,
     exchangePendingCopies,
     sharingOptions: allSharingOptions,
+    deliveryOptions: allDeliveryOptions,
     exchangeable: bookCopies.some(c => c.exchangeable && c.ownerType === "community"),
+    askingPrice: book.sourceType === "community" && allSharingOptions.includes("sale") ? normalizePrice(primaryCopy?.askingPrice || 0) : 0,
     condition: primaryCopy?.condition || "Good",
     shelfLocation: primaryCopy?.shelfLocation || "",
+    city: primaryCopy?.city || (library?.city || "Shivamogga"),
+    locality: primaryCopy?.locality || (library?.locality || ""),
     holdingLibrary: primaryCopy?.holdingLibrary || (library ? library.name : formatGeneralLocation(owner?.city, owner?.locality)),
     generalLocation: primaryCopy?.generalLocation || (library ? `${library.locality}, ${library.city}` : formatGeneralLocation(owner?.city, owner?.locality)),
     preferredHandoverLocation: primaryCopy?.preferredHandoverLocation || "",
@@ -243,6 +305,11 @@ module.exports = {
   BOOK_CONDITIONS,
   USER_ROLES,
   SHARING_OPTIONS,
+  DELIVERY_OPTIONS,
+  DELIVERY_STATUSES,
+  RETURN_COURIER_PAYERS,
+  EXCHANGE_CHARGE_SPLITS,
+  SHIVAMOGGA_LOCALITIES,
   AGE_GROUPS,
   PAYMENT_METHODS,
   CATEGORIES,
@@ -251,7 +318,10 @@ module.exports = {
   isValidEmail,
   isValidIsbn,
   normalizeSharingOptions,
+  normalizeDeliveryOptions,
+  normalizePrice,
   formatGeneralLocation,
+  sanitizeDeliveryForViewer,
   publicUser,
   isBorrowingActive,
   isBorrowingOverdue,

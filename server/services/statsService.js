@@ -10,6 +10,7 @@ function computeDashboardData(currentUser) {
   const donations = readCollection("donations");
   const borrowings = readCollection("borrowings");
   const exchanges = readCollection("exchanges");
+  const sales = readCollection("sales");
   const memberships = readCollection("memberships");
   const activityLogs = readCollection("activityLogs");
 
@@ -66,6 +67,9 @@ function computeDashboardData(currentUser) {
   const pendingExchangeRequests = exchanges.filter(
     ex => ex.status === "requested" || ex.status === "accepted"
   ).length;
+  const totalSales = sales.length;
+  const pendingSales = sales.filter(s => s.status === "requested" || s.status === "accepted").length;
+  const completedSales = sales.filter(s => s.status === "completed").length;
   const overdueBooks = overdueCopyIds.size;
 
   const totalMemberships = memberships.length;
@@ -102,6 +106,10 @@ function computeDashboardData(currentUser) {
     ).length,
     myCompletedExchanges: exchanges.filter(
       ex => (ex.requesterId === currentUser.id || ex.ownerId === currentUser.id) && ex.status === "completed"
+    ).length,
+    mySales: sales.filter(s => s.buyerId === currentUser.id || s.sellerId === currentUser.id).length,
+    myPendingSales: sales.filter(
+      s => (s.buyerId === currentUser.id || s.sellerId === currentUser.id) && (s.status === "requested" || s.status === "accepted")
     ).length,
     myMemberships: myMemberships.length,
     myActiveMemberships: myMemberships.filter(m => m.membershipStatus === "active").length
@@ -210,6 +218,9 @@ function computeDashboardData(currentUser) {
       totalExchanges,
       completedExchanges,
       pendingExchangeRequests,
+      totalSales,
+      pendingSales,
+      completedSales,
       overdueBooks,
       totalMemberships,
       pendingMemberships,

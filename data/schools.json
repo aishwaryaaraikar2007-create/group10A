@@ -23,8 +23,8 @@
       "lateNote": "Return books to the library counter on or before the due date."
     },
     "isDemo": true,
-    "createdAt": "2026-11-11T16:28:58.333Z",
-    "updatedAt": "2026-12-24T16:28:58.333Z"
+    "createdAt": "2026-11-12T14:27:51.731Z",
+    "updatedAt": "2026-12-25T14:27:51.731Z"
   },
   {
     "id": "demo-lib-p-lankesh",
@@ -50,7 +50,7 @@
       "lateNote": "Return books to the library counter on or before the due date."
     },
     "isDemo": true,
-    "createdAt": "2026-11-14T16:28:58.334Z",
-    "updatedAt": "2026-12-25T16:28:58.334Z"
+    "createdAt": "2026-11-15T14:27:51.731Z",
+    "updatedAt": "2026-12-26T14:27:51.731Z"
   }
 ]

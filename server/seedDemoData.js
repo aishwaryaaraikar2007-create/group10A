@@ -25,8 +25,8 @@ const DEMO_ACCOUNTS_CONFIG = [
     password: process.env.DEMO_MEMBER1_PASSWORD || "Member1@2026",
     role: "member",
     city: "Shivamogga",
-    locality: "Vidyanagar",
-    preferredHandoverLocation: "Vidyanagar Circle Reading Point",
+    locality: "Vidya Nagar",
+    preferredHandoverLocation: "Vidya Nagar Circle Reading Point",
     phone: "",
     bio: "Community reader sharing Kannada literature, biographies, and self-development books."
   },
@@ -71,7 +71,7 @@ function buildDemoDataset() {
     createdAt: daysAgo(40 - idx * 5)
   }));
 
-  // Two selected public libraries with empty catalogues initially
+  // Two selected public libraries in Shivamogga
   const schools = [
     {
       id: LIB_CENTRAL_ID,
@@ -123,14 +123,90 @@ function buildDemoDataset() {
     }
   ];
 
-  // Clean starting state: no preloaded sample books, borrowings, exchanges, donations, or memberships
+  // Exactly 5 demonstration books for Shivamogga Central Library
+  const centralBookDefs = [
+    { id: "demo-book-scl-01", code: "SCL-001", title: "Wings of Fire", author: "A. P. J. Abdul Kalam", category: "Biography", isbn: "9788173711466", shelf: "Biography · Rack A1", tone: "forest", condition: "Good", desc: "Autobiography of Dr. A. P. J. Abdul Kalam tracing his journey from Rameswaram to India's space and missile programs. (DEMONSTRATION DATA)" },
+    { id: "demo-book-scl-02", code: "SCL-002", title: "Malgudi Days", author: "R. K. Narayan", category: "Fiction", isbn: "9788185986173", shelf: "Fiction · Rack B2", tone: "sage", condition: "Good", desc: "Beloved collection of short stories set in the fictional South Indian town of Malgudi. (DEMONSTRATION DATA)" },
+    { id: "demo-book-scl-03", code: "SCL-003", title: "A Brief History of Time", author: "Stephen Hawking", category: "Science & Technology", isbn: "9780553380163", shelf: "Science · Rack C1", tone: "teal", condition: "Like New", desc: "Accessible introduction to cosmology, black holes, space-time, and the origins of the universe. (DEMONSTRATION DATA)" },
+    { id: "demo-book-scl-04", code: "SCL-004", title: "The Discovery of India", author: "Jawaharlal Nehru", category: "History", isbn: "9780143031031", shelf: "History · Rack D1", tone: "slate", condition: "Good", desc: "Historical overview of India's cultural heritage, philosophy, and freedom movement. (DEMONSTRATION DATA)" },
+    { id: "demo-book-scl-05", code: "SCL-005", title: "Atomic Habits", author: "James Clear", category: "Self-Development", isbn: "9781847941831", shelf: "Self-Dev · Rack E1", tone: "moss", condition: "New", desc: "Practical guide to building small daily habits that compound into meaningful change. (DEMONSTRATION DATA)" }
+  ];
+
+  // Exactly 5 demonstration books for P. Lankesh Memorial Library
+  const lankeshBookDefs = [
+    { id: "demo-book-plm-01", code: "PLM-001", title: "Huli Mavina Mara", author: "P. Lankesh", category: "Biography", isbn: "", shelf: "Kannada · Shelf K1", tone: "forest", condition: "Good", desc: "Widely read Kannada autobiography reflecting on literature, journalism, and Karnataka society. (DEMONSTRATION DATA)" },
+    { id: "demo-book-plm-02", code: "PLM-002", title: "Kusumabale", author: "Devanura Mahadeva", category: "Kannada Literature", isbn: "", shelf: "Kannada · Shelf K2", tone: "sage", condition: "Good", desc: "Acclaimed Kannada literary work blending poetic realism and folk storytelling. (DEMONSTRATION DATA)" },
+    { id: "demo-book-plm-03", code: "PLM-003", title: "Malegalalli Madumagalu", author: "Kuvempu", category: "Kannada Literature", isbn: "", shelf: "Kannada · Shelf K1", tone: "moss", condition: "Like New", desc: "Epic Kannada novel set in the misty Malnad hills portraying rural life and nature. (DEMONSTRATION DATA)" },
+    { id: "demo-book-plm-04", code: "PLM-004", title: "Mookajjiya Kanasugalu", author: "K. Shivaram Karanth", category: "Kannada Literature", isbn: "", shelf: "Kannada · Shelf K3", tone: "teal", condition: "Good", desc: "Jnanpith Award-winning novel exploring history, myth, and human curiosity through an elderly grandmother. (DEMONSTRATION DATA)" },
+    { id: "demo-book-plm-05", code: "PLM-005", title: "Samskara", author: "U. R. Ananthamurthy", category: "Fiction", isbn: "9780195609196", shelf: "Fiction · Shelf F1", tone: "amber", condition: "Good", desc: "Classic modern Indian novel examining tradition, conscience, and social change. (DEMONSTRATION DATA)" }
+  ];
+
+  const books = [];
+  const copies = [];
+
+  const addLibraryBooks = (defs, library, dayOffset) => {
+    defs.forEach((def, idx) => {
+      const createdAt = daysAgo(dayOffset - idx);
+      books.push({
+        id: def.id,
+        ownerId: ADMIN_ID,
+        schoolId: library.id,
+        title: def.title,
+        author: def.author,
+        category: def.category,
+        isbn: def.isbn,
+        description: def.desc,
+        publishedYear: null,
+        pages: null,
+        coverTone: def.tone,
+        sourceType: "school",
+        isDemo: true,
+        createdAt,
+        updatedAt: daysAgo(1)
+      });
+
+      copies.push({
+        id: `${def.id}-c1`,
+        copyCode: def.code,
+        bookId: def.id,
+        ownerType: "school",
+        ownerId: ADMIN_ID,
+        schoolId: library.id,
+        holdingLibrary: library.name,
+        shelfLocation: def.shelf,
+        city: library.city,
+        locality: library.locality,
+        preferredHandoverLocation: `${library.name} Counter`,
+        condition: def.condition,
+        sharingOptions: ["borrow"],
+        deliveryOptions: ["mutual_pickup"],
+        askingPrice: 0,
+        exchangeable: false,
+        status: "available",
+        currentHolderId: ADMIN_ID,
+        activeBorrowingId: null,
+        activeExchangeId: null,
+        donationId: null,
+        donatedById: null,
+        isDemo: true,
+        createdAt,
+        updatedAt: daysAgo(1)
+      });
+    });
+  };
+
+  addLibraryBooks(centralBookDefs, schools[0], 30);
+  addLibraryBooks(lankeshBookDefs, schools[1], 24);
+
+  // Zero personal listings, zero borrowings, zero exchanges, zero sales, zero donations, zero memberships initially
   return {
     schools,
     users,
-    books: [],
-    copies: [],
+    books,
+    copies,
     borrowings: [],
     exchanges: [],
+    sales: [],
     donations: [],
     memberships: [],
     activityLogs: [],
@@ -150,19 +226,22 @@ function getDemoCredentialsPublic() {
     city: cfg.city,
     description: cfg.role === "admin"
       ? "Opens Admin Dashboard (manages libraries, books, approvals, donations, memberships, reset)"
-      : "Opens Community Member Dashboard (shares books, borrows, exchanges, donations, membership)"
+      : "Opens Community Member Dashboard (shares books, borrows, exchanges, sales, donations, membership)"
   }));
 }
 
 function seedDemoDataIfNeeded() {
   const existingSchools = readCollection("schools");
   const existingUsers = readCollection("users");
+  const existingBooks = readCollection("books");
   const hasBaseDemo =
     existingUsers.some(u => u.id === "demo-admin" && u.role === "admin") &&
     existingUsers.some(u => u.id === "demo-member-1") &&
     existingUsers.some(u => u.id === "demo-member-2") &&
     existingSchools.some(s => s.id === "demo-lib-shivamogga-central") &&
-    existingSchools.some(s => s.id === "demo-lib-p-lankesh");
+    existingSchools.some(s => s.id === "demo-lib-p-lankesh") &&
+    existingBooks.some(b => b.id === "demo-book-scl-01") &&
+    existingBooks.some(b => b.id === "demo-book-plm-01");
 
   if (hasBaseDemo) {
     return { seeded: false };
@@ -174,7 +253,7 @@ function resetDemoData() {
   const dataset = buildDemoDataset();
   for (const name of Object.keys(dataset)) {
     if (name === "users") {
-      // Preserve any newly registered community members while restoring the 3 demo accounts
+      // Preserve newly registered community members while restoring the 3 demo accounts
       const existing = readCollection(name);
       const preserved = existing.filter(item => item && item.isDemo === false);
       const existingIds = new Set(preserved.map(item => item.id));
@@ -188,11 +267,12 @@ function resetDemoData() {
     seeded: true,
     counts: {
       libraries: dataset.schools.length,
-      libraryBooks: 0,
+      libraryBooks: dataset.books.filter(b => b.sourceType === "school").length,
       communityBooks: 0,
       demoUsers: dataset.users.length,
       borrowings: 0,
       exchanges: 0,
+      sales: 0,
       donations: 0,
       memberships: 0
     }

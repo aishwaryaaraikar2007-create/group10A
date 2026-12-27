@@ -3,7 +3,7 @@
     "id": "demo-admin",
     "name": "OpenShelf Admin",
     "email": "admin@openshelf.demo",
-    "passwordHash": "$2a$08$dHo1LinzWWUiZ3sVopbO8ekH90fKO3zJpqlflvF0PvKH9Knb28UsW",
+    "passwordHash": "$2a$08$Brpcl296GEJj6es6OILBjuKOxniIRavkZuk24gIBKfLQVQWRHVfsm",
     "role": "admin",
     "city": "Shivamogga",
     "locality": "Platform Office",
@@ -13,29 +13,29 @@
     "status": "active",
     "demoLabel": "Admin",
     "isDemo": true,
-    "createdAt": "2026-11-16T16:28:58.275Z"
+    "createdAt": "2026-11-17T14:27:51.679Z"
   },
   {
     "id": "demo-member-1",
     "name": "Asha Rao",
     "email": "member1@openshelf.demo",
-    "passwordHash": "$2a$08$Jq44BOT4ysni3tJSMoi03.7datYI1GZ80N5P35gkfz60a0U0S2.ba",
+    "passwordHash": "$2a$08$US8nO68WxN.3GRyXlGGfsOISJNSv/dTjBArIUptdpcOHJcyO94Fwm",
     "role": "member",
     "city": "Shivamogga",
-    "locality": "Vidyanagar",
-    "preferredHandoverLocation": "Vidyanagar Circle Reading Point",
+    "locality": "Vidya Nagar",
+    "preferredHandoverLocation": "Vidya Nagar Circle Reading Point",
     "phone": "",
     "bio": "Community reader sharing Kannada literature, biographies, and self-development books.",
     "status": "active",
     "demoLabel": "Member 1",
     "isDemo": true,
-    "createdAt": "2026-11-21T16:28:58.306Z"
+    "createdAt": "2026-11-22T14:27:51.705Z"
   },
   {
     "id": "demo-member-2",
     "name": "Karthik Gowda",
     "email": "member2@openshelf.demo",
-    "passwordHash": "$2a$08$fNjRJZi8qfrTr2.UsU1VIeWXcV9yVNBGih0vwkiCVYRa8jtEwvZZK",
+    "passwordHash": "$2a$08$RacR3R7OUEBmsM2q3v.FMOAWPFc.hljcG5LyCu2sQiXldgyX1Zh7K",
     "role": "member",
     "city": "Shivamogga",
     "locality": "Durgigudi",
@@ -45,6 +45,6 @@
     "status": "active",
     "demoLabel": "Member 2",
     "isDemo": true,
-    "createdAt": "2026-11-26T16:28:58.333Z"
+    "createdAt": "2026-11-27T14:27:51.731Z"
   }
 ]

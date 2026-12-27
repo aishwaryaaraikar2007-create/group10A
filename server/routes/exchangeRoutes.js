@@ -2,8 +2,13 @@ const express = require("express");
 const { readCollection, writeCollection, withWriteLock } = require("../dataStore");
 const { requireLogin } = require("../middleware/auth");
 const {
+  DELIVERY_OPTIONS,
+  DELIVERY_STATUSES,
+  EXCHANGE_CHARGE_SPLITS,
   makeId,
   clean,
+  normalizePrice,
+  sanitizeDeliveryForViewer,
   formatGeneralLocation,
   logActivity,
   createNotification,
@@ -25,6 +30,7 @@ function enrichExchange(ex, booksMap, copiesMap, usersMap, viewer) {
 
   return {
     ...ex,
+    ...sanitizeDeliveryForViewer(ex, isParticipant),
     targetCopyCode: ex.targetCopyCode || targetCopy?.copyCode || "",
     offeredCopyCode: ex.offeredCopyCode || offeredCopy?.copyCode || "",
     targetBookTitle: targetBook?.title || ex.targetBookTitle || "Book",
@@ -187,6 +193,15 @@ router.post("/exchanges", requireLogin, async (req, res) => {
       ownerConfirmed: false,
       respondedAt: null,
       completedAt: null,
+      deliveryMethod: "",
+      deliveryStatus: "arrangement_pending",
+      courierCharge: 0,
+      courierChargeAgreed: false,
+      deliveryAddressPrivate: "",
+      deliveryNotes: "",
+      exchangeDeliverySplit: "each_pays_own",
+      dispatchedAt: null,
+      deliveredAt: null,
       isDemo: false,
       createdAt: now,
       updatedAt: now
@@ -510,6 +525,86 @@ router.patch("/exchanges/:id/complete", requireLogin, async (req, res) => {
     });
 
     return { exchange: ex, completed: true, message: "Exchange completed and ownership updated!" };
+  });
+
+  if (result.error) return res.status(result.status || 400).json({ error: result.error });
+  res.json(result);
+});
+
+// Update optional courier delivery or mutual pickup arrangement for an accepted exchange
+router.patch("/exchanges/:id/delivery", requireLogin, async (req, res) => {
+  const result = await withWriteLock(() => {
+    const exchanges = readCollection("exchanges");
+    const ex = exchanges.find(item => item.id === req.params.id);
+    if (!ex) return { status: 404, error: "Exchange proposal not found." };
+
+    const isParticipant = req.user.id === ex.requesterId || req.user.id === ex.ownerId || req.user.role === "admin";
+    if (!isParticipant) {
+      return { status: 403, error: "Only exchange participants or Admin can manage delivery details." };
+    }
+    if (ex.status !== "accepted") {
+      return { status: 400, error: "Delivery arrangement is available after an exchange proposal is accepted." };
+    }
+
+    const now = new Date().toISOString();
+    if (req.body.deliveryMethod !== undefined) {
+      const m = clean(req.body.deliveryMethod, 30);
+      if (m && !DELIVERY_OPTIONS.includes(m)) {
+        return { status: 400, error: "Select Mutual Pickup or Courier Delivery." };
+      }
+      ex.deliveryMethod = m;
+    }
+    if (req.body.courierCharge !== undefined) {
+      ex.courierCharge = normalizePrice(req.body.courierCharge);
+    }
+    if (typeof req.body.courierChargeAgreed === "boolean") {
+      ex.courierChargeAgreed = req.body.courierChargeAgreed;
+    }
+    if (req.body.deliveryAddressPrivate !== undefined) {
+      ex.deliveryAddressPrivate = clean(req.body.deliveryAddressPrivate, 260);
+    }
+    if (req.body.deliveryNotes !== undefined) {
+      ex.deliveryNotes = clean(req.body.deliveryNotes, 260);
+    }
+    if (req.body.exchangeDeliverySplit !== undefined) {
+      const split = clean(req.body.exchangeDeliverySplit, 40);
+      if (!EXCHANGE_CHARGE_SPLITS.includes(split)) {
+        return { status: 400, error: "Select a valid delivery charge split option." };
+      }
+      ex.exchangeDeliverySplit = split;
+    }
+    if (req.body.deliveryStatus !== undefined) {
+      const nextStatus = clean(req.body.deliveryStatus, 30);
+      if (!DELIVERY_STATUSES.includes(nextStatus)) {
+        return { status: 400, error: "Select a valid delivery status." };
+      }
+      ex.deliveryStatus = nextStatus;
+      if (nextStatus === "dispatched" && !ex.dispatchedAt) ex.dispatchedAt = now;
+      if (nextStatus === "delivered" && !ex.deliveredAt) ex.deliveredAt = now;
+    }
+
+    ex.updatedAt = now;
+    writeCollection("exchanges", exchanges);
+
+    logActivity({
+      actor: req.user,
+      action: "exchange.delivery_updated",
+      entityType: "exchange",
+      entityId: ex.id,
+      summary: `${req.user.name} updated delivery details for exchange "${ex.offeredBookTitle}" ↔ "${ex.targetBookTitle}" (${ex.deliveryMethod || "pending"}, ${ex.deliveryStatus}).`
+    });
+    const otherUserId = req.user.id === ex.requesterId ? ex.ownerId : ex.requesterId;
+    if (otherUserId && otherUserId !== req.user.id) {
+      createNotification({
+        userId: otherUserId,
+        type: "info",
+        title: "Exchange Delivery Updated",
+        message: `${req.user.name} updated delivery details for "${ex.offeredBookTitle}" ↔ "${ex.targetBookTitle}".`,
+        linkView: "exchanges"
+      });
+    }
+
+    return { exchange: { ...ex, ...sanitizeDeliveryForViewer(ex, true) } };
   });
 
   if (result.error) return res.status(result.status || 400).json({ error: result.error });
